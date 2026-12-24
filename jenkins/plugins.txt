@@ -1,0 +1,21 @@
+# Plugins for the local learning Jenkins, installed by jenkins-plugin-cli when the image is built.
+# Without a version, jenkins-plugin-cli takes the newest release that works with the Jenkins
+# version in jenkins/Dockerfile. A team would pin each one (name:version) and update them on
+# purpose; see docs/SETUP-AND-TROUBLESHOOTING.md.
+
+# Jenkins configured from jenkins/casc.yaml instead of clicks in the UI
+configuration-as-code
+# Jobs created from code (the seed script in casc.yaml)
+job-dsl
+# Pipeline: Jenkinsfile support, declarative syntax and the usual steps
+workflow-aggregator
+# Stage View on the job page
+pipeline-stage-view
+# Check out code from Git
+git
+# Test Result pages from JUnit XML
+junit
+# timestamps() option
+timestamper
+# cleanWs() step
+ws-cleanup

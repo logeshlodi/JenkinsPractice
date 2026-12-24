@@ -1,0 +1,102 @@
+# Jenkins Practice
+
+[![CI](https://github.com/logeshlodi/JenkinsPractice/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/JenkinsPractice/actions/workflows/ci.yml)
+
+A learning repository for Jenkins pipelines. It started in 2022 as one Java file
+(`SwapString.java`) pushed again and again to practise triggering a Jenkins job. It now has
+a real build for Jenkins to run, a modern declarative `Jenkinsfile`, and a local Jenkins in
+Docker, configured entirely as code, that runs the pipeline on your own computer.
+
+## What you learn here
+
+- How a Jenkinsfile is structured: `agent`, `options`, `triggers`, `environment`, `stages`, `post`
+- Building a Maven project in Jenkins with the Maven wrapper
+- Publishing test results (`junit`) and keeping build output (`archiveArtifacts`)
+- Running Jenkins locally with Docker, plugins from a list, and Configuration as Code (JCasC)
+- Creating jobs from code with Job DSL
+- Starting and checking builds through the Jenkins REST API
+
+## Technology
+
+| Part | Version | Why |
+|------|---------|-----|
+| Jenkins | 2.580.3 LTS (`jenkins/jenkins:2.580.3-lts-jdk21`) | LTS releases get security fixes for longer; the tag is pinned so every run gets the same Jenkins |
+| Java | 21 (CI also checks 25) | The JDK in Jenkins' official image |
+| Maven | 3.10.3 through the wrapper (`./mvnw`) | Nobody has to install Maven, in Jenkins or on a laptop |
+| JUnit | 6.1.3, with AssertJ 3.27.7 | Tests that Jenkins turns into a Test Result page |
+| JaCoCo | 0.8.16 | Coverage report in `target/site/jacoco` |
+
+## Folder structure
+
+```
+.
+├── Jenkinsfile                  The pipeline Jenkins runs for this repository
+├── docker-compose.yml           Starts the local Jenkins
+├── .env.example                 Settings for docker compose (copy to .env)
+├── jenkins/
+│   ├── Dockerfile               Jenkins LTS + plugins + configuration
+│   ├── plugins.txt              Plugins to install
+│   ├── casc.yaml                Configuration as Code: security, admin user, jobs
+│   └── run-job.sh               Starts a job through the REST API and waits for the result
+├── src/main/java/com/lodi/jenkins/SwapString.java      The application the pipeline builds
+└── src/test/java/com/lodi/jenkins/SwapStringTest.java  Its tests
+```
+
+## Prerequisites
+
+- JDK 21 or newer, to build without Jenkins
+- Docker with Docker Compose v2, for the local Jenkins
+- `curl` and `jq`, for `jenkins/run-job.sh` (on Windows, use WSL or Git Bash with jq)
+
+## Build the application without Jenkins
+
+```bash
+./mvnw verify                         # compile, test, coverage, jar
+java -jar target/jenkins-practice.jar # prints both swaps of "Logesh Lodi"
+java -jar target/jenkins-practice.jar Hello World
+```
+
+On Windows, use `mvnw.cmd verify`.
+
+## Run the pipeline in a local Jenkins
+
+```bash
+cp .env.example .env               # then set JENKINS_ADMIN_PASSWORD in .env
+docker compose up -d --build --wait
+```
+
+Open http://localhost:8080 and sign in as `admin` with your password. The `jenkinspractice`
+job is already there. Press **Build Now**, or start it from a terminal:
+
+```bash
+set -a; source .env; set +a
+jenkins/run-job.sh jenkinspractice
+```
+
+The job builds the `main` branch of this folder (committed changes only). To build another
+branch, set `PRACTICE_BRANCH=*/your-branch` in `.env` and run `docker compose up -d` again.
+
+Stop Jenkins with `docker compose down`. Add `-v` to delete its home volume too.
+
+## How CI checks this repository
+
+GitHub Actions (`.github/workflows/ci.yml`) runs two kinds of jobs on every pull request:
+
+1. **build**: `./mvnw verify` and `java -jar` on Linux and Windows, Java 21 and 25.
+2. **jenkins**: starts the local Jenkins exactly as above and runs the `jenkinspractice`
+   job. It fails unless the build in Jenkins ends with SUCCESS. The Jenkins console log and
+   the installed plugin versions are uploaded as the `jenkins-logs` artifact.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `Copy .env.example to .env and set JENKINS_ADMIN_PASSWORD` | Create `.env` from `.env.example` and set a password |
+| Port 8080 is taken | Set `JENKINS_PORT=8081` in `.env`; use `JENKINS_URL=http://localhost:8081` for `run-job.sh` |
+| The job does not see your change | Jenkins clones the repository, so commit the change first |
+| `docker compose up` fails while installing plugins | The image build downloads plugins from updates.jenkins.io; check your network or proxy |
+
+## Roadmap
+
+- Numbered pipeline lessons from a first `echo` to shared libraries, each run in CI
+- Interview preparation, enterprise notes and a validation report in `docs/`

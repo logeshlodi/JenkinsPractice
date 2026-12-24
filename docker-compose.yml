@@ -1,0 +1,30 @@
+# The local learning Jenkins.
+#
+#   cp .env.example .env        # then set your own JENKINS_ADMIN_PASSWORD in .env
+#   docker compose up -d --build --wait
+#   open http://localhost:8080  (user admin, the password from .env)
+#   docker compose down         # stop; add -v to also delete the Jenkins home volume
+#
+# The repository folder is mounted read-only at /repo, so jobs build your local commits.
+
+name: jenkins-practice
+
+services:
+  jenkins:
+    build: ./jenkins
+    image: jenkins-practice/jenkins:local
+    ports:
+      # 127.0.0.1: only this computer can reach the Jenkins, not the rest of the network.
+      - "127.0.0.1:${JENKINS_PORT:-8080}:8080"
+    environment:
+      JENKINS_ADMIN_USER: ${JENKINS_ADMIN_USER:-admin}
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?Copy .env.example to .env and set JENKINS_ADMIN_PASSWORD}
+      # Which repository and branch the jobs build. The default is this folder's main branch.
+      PRACTICE_REPO_URL: ${PRACTICE_REPO_URL:-file:///repo}
+      PRACTICE_BRANCH: ${PRACTICE_BRANCH:-*/main}
+    volumes:
+      - .:/repo:ro
+      - jenkins_home:/var/jenkins_home
+
+volumes:
+  jenkins_home:
