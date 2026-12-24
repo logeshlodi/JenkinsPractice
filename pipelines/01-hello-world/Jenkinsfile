@@ -1,0 +1,14 @@
+// Lesson 01: the smallest useful declarative pipeline.
+// Every declarative Jenkinsfile starts with pipeline { } and needs an agent and stages.
+
+pipeline {
+    agent any                       // run on any machine with a free executor
+
+    stages {
+        stage('Hello') {            // a stage is one box in the Stage View
+            steps {                 // steps are the commands a stage runs
+                echo 'Hello, Jenkins!'
+            }
+        }
+    }
+}

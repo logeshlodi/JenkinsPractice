@@ -1,0 +1,61 @@
+// Lesson 08: build once, keep the output, and publish test and coverage reports.
+
+pipeline {
+    agent any
+
+    environment {
+        MAVEN_ARGS = '-B -ntp'
+    }
+
+    stages {
+        stage('Build and test') {
+            steps {
+                sh './mvnw verify'
+            }
+            post {
+                always {
+                    junit testResults: 'target/surefire-reports/TEST-*.xml', allowEmptyResults: false
+                }
+            }
+        }
+
+        stage('Reports') {
+            steps {
+                // Coverage plugin: reads JaCoCo's XML, shows coverage on the build page and
+                // marks the build UNSTABLE if line coverage falls below the threshold.
+                recordCoverage(
+                    tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']],
+                    sourceDirectories: [[path: 'src/main/java']],
+                    qualityGates: [[metric: 'LINE', threshold: 60.0, criticality: 'UNSTABLE']]
+                )
+            }
+        }
+
+        stage('Keep the jar') {
+            steps {
+                archiveArtifacts artifacts: 'target/jenkins-practice.jar', fingerprint: true
+                // stash keeps files for a later stage of this build, even on another agent.
+                // Unlike archiveArtifacts, a stash is deleted when the build ends.
+                stash name: 'app', includes: 'target/jenkins-practice.jar'
+            }
+        }
+
+        stage('Smoke test the jar') {
+            steps {
+                // A clean folder, so the test only sees what the stash brought back.
+                dir('smoke') {
+                    deleteDir()
+                    unstash 'app'
+                    sh 'java -jar target/jenkins-practice.jar Build Once | tee smoke.txt'
+                    sh 'grep -q "Swap with temp: *Once Build" smoke.txt'
+                }
+            }
+        }
+    }
+
+    post {
+        cleanup {
+            cleanWs()
+        }
+    }
+}

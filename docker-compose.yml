@@ -22,6 +22,11 @@ services:
       # Which repository and branch the jobs build. The default is this folder's main branch.
       PRACTICE_REPO_URL: ${PRACTICE_REPO_URL:-file:///repo}
       PRACTICE_BRANCH: ${PRACTICE_BRANCH:-*/main}
+      # Branch the shared library (lesson 12) is loaded from, without the */ prefix.
+      PRACTICE_LIBRARY_VERSION: ${PRACTICE_LIBRARY_VERSION:-main}
+      # Lesson 06 practice credentials. Not real secrets; set your own in .env if you like.
+      DEMO_API_TOKEN: ${DEMO_API_TOKEN:-practice-token-not-a-real-secret}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-practice-password-not-a-real-secret}
     volumes:
       - .:/repo:ro
       - jenkins_home:/var/jenkins_home

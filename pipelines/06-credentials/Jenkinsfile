@@ -1,0 +1,44 @@
+// Lesson 06: use secrets without writing them into the Jenkinsfile or the log.
+// The two credentials are created by jenkins/casc.yaml from environment variables.
+
+pipeline {
+    agent any
+
+    environment {
+        // credentials() on a "Secret text" credential puts the secret in API_TOKEN.
+        API_TOKEN = credentials('demo-api-token')
+    }
+
+    stages {
+        stage('Secret text') {
+            steps {
+                // Single quotes: the shell expands $API_TOKEN, so Groovy never sees the secret.
+                sh 'echo "The token has ${#API_TOKEN} characters"'
+                // Jenkins masks the value if it reaches the log anyway:
+                sh 'echo "Printing the token by mistake: $API_TOKEN"'
+            }
+        }
+
+        stage('User name and password') {
+            steps {
+                // withCredentials limits the secret to the steps inside it.
+                withCredentials([usernamePassword(credentialsId: 'demo-user',
+                                                  usernameVariable: 'DEMO_USER',
+                                                  passwordVariable: 'DEMO_PASSWORD')]) {
+                    sh 'echo "Signing in as $DEMO_USER with a password of ${#DEMO_PASSWORD} characters"'
+                }
+            }
+        }
+
+        stage('Pair from environment') {
+            environment {
+                // On a "Username with password" credential, credentials() sets three variables:
+                // DEMO (user:password), DEMO_USR and DEMO_PSW.
+                DEMO = credentials('demo-user')
+            }
+            steps {
+                sh 'echo "DEMO_USR is $DEMO_USR"'
+            }
+        }
+    }
+}

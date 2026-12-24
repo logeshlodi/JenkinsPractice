@@ -1,0 +1,85 @@
+// Lesson 09: steps that must not hang, steps that may fail once, and asking a person.
+
+pipeline {
+    agent any
+
+    options {
+        timeout(time: 10, unit: 'MINUTES')    // the whole build
+    }
+
+    stages {
+        stage('Timeout on one step') {
+            steps {
+                // A step that might hang gets its own, shorter limit.
+                timeout(time: 30, unit: 'SECONDS') {
+                    sh 'echo "Pretend network call"; sleep 1'
+                }
+            }
+        }
+
+        stage('Retry a flaky step') {
+            steps {
+                sh 'rm -f attempt.marker'
+                // retry runs the block again if it fails, up to 3 times in total.
+                // The command fails on the first try and passes on the second.
+                retry(3) {
+                    sh '''
+                        if [ ! -f attempt.marker ]; then
+                            touch attempt.marker
+                            echo "First try: failing on purpose"
+                            exit 1
+                        fi
+                        echo "Second try: passing"
+                    '''
+                }
+            }
+        }
+
+        stage('Wait for a condition') {
+            steps {
+                script {
+                    // waitUntil repeats the block, with growing pauses, until it returns true.
+                    // In real pipelines the check is "is the service up?" or "is the file there?";
+                    // here it is a counter, so the lesson always takes three checks.
+                    def checks = 0
+                    timeout(time: 1, unit: 'MINUTES') {
+                        waitUntil(initialRecurrencePeriod: 1000) {
+                            checks++
+                            echo "Check ${checks}: ${checks >= 3 ? 'ready' : 'not ready yet'}"
+                            return checks >= 3
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Approval') {
+            steps {
+                script {
+                    // input pauses the build until someone presses a button on the build page.
+                    // The timeout means no answer in 20 seconds is treated as "no", so the build
+                    // never waits for ever. CI has nobody to press it, so it takes that path.
+                    def approver = ''
+                    try {
+                        timeout(time: 20, unit: 'SECONDS') {
+                            approver = input(message: 'Deploy to the practice environment?',
+                                             ok: 'Deploy',
+                                             submitterParameter: 'APPROVER')
+                        }
+                    } catch (err) {
+                        echo 'No answer within 20 seconds, so this build skips the deploy.'
+                    }
+                    if (approver) {
+                        echo "Deploy approved by ${approver}"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        cleanup {
+            cleanWs()
+        }
+    }
+}

@@ -1,0 +1,63 @@
+// Lesson 05: what happens after a stage or build, and how to handle a failing step.
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Works') {
+            steps {
+                echo 'This stage passes.'
+            }
+            post {
+                success { echo 'post at stage level: Works passed' }
+            }
+        }
+
+        stage('Fails but the build goes on') {
+            steps {
+                // catchError marks this stage as failed but leaves the build result alone,
+                // so the next stages still run. Use it for checks that should not stop a
+                // release, like an optional report.
+                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                    sh 'echo "Pretending a check failed"; exit 1'
+                }
+            }
+        }
+
+        stage('Try and catch in a script block') {
+            steps {
+                script {
+                    try {
+                        sh 'exit 3'
+                    } catch (err) {
+                        // The error message names the exit code.
+                        echo "Caught: ${err.getMessage()}"
+                    } finally {
+                        echo 'finally runs either way'
+                    }
+                }
+            }
+        }
+
+        stage('Still runs') {
+            steps {
+                echo 'The build is still green because both failures were handled.'
+            }
+        }
+    }
+
+    // post at pipeline level. Whatever order you write them in, Jenkins checks them in a fixed
+    // order: always, changed, fixed, regression, aborted, failure, success, unstable,
+    // unsuccessful, and cleanup last.
+    post {
+        always   { echo 'always: runs whatever the result' }
+        changed  { echo 'changed: the result differs from the previous build' }
+        fixed    { echo 'fixed: this build passed after a failed or unstable one' }
+        regression { echo 'regression: this build failed after a passing one' }
+        success  { echo 'success: the build passed' }
+        unstable { echo 'unstable: for example, some tests failed' }
+        failure  { echo 'failure: the build failed' }
+        aborted  { echo 'aborted: someone or a timeout stopped the build' }
+        cleanup  { echo 'cleanup: runs last, after every other post condition' }
+    }
+}

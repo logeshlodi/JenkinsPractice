@@ -1,0 +1,72 @@
+// Lesson 10: what starts a build, and how a build finds out what started it.
+// The 2022 version of this repository was a run of tiny commits to practise exactly this.
+
+// Change logs hold objects that cannot be saved to disk, while a pipeline saves its state
+// after every step. @NonCPS runs this method in one go, with no steps inside, and returns
+// plain strings.
+@NonCPS
+List<String> describeChanges(changeSets) {
+    List<String> lines = []
+    for (changeSet in changeSets) {
+        for (entry in changeSet.items) {
+            lines << "${entry.commitId.take(7)} ${entry.author} ${entry.msg}".toString()
+        }
+    }
+    return lines
+}
+
+pipeline {
+    agent any
+
+    triggers {
+        // Ask Git for new commits about every 15 minutes. H picks a fixed minute per job, so
+        // a hundred jobs do not all poll at once.
+        pollSCM('H/15 * * * *')
+        // Also build at a quiet hour on weekdays, even without new commits ("nightly").
+        cron('H H(0-5) * * 1-5')
+        // Other triggers: upstream(upstreamProjects: 'other-job', threshold: hudson.model.Result.SUCCESS)
+        // starts this job after another one passes. A GitHub webhook needs no trigger here:
+        // the GitHub plugin or a multibranch job reacts to the push.
+    }
+
+    options {
+        // Wait 5 seconds after a trigger, so several quick pushes become one build.
+        quietPeriod(5)
+    }
+
+    stages {
+        stage('Why did this build start?') {
+            steps {
+                script {
+                    // Each cause is a map with a class name and a short description.
+                    for (cause in currentBuild.getBuildCauses()) {
+                        echo "Cause: ${cause.shortDescription}"
+                    }
+                    def byUser = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')
+                    def byTimer = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause')
+                    def byScm = currentBuild.getBuildCauses('hudson.triggers.SCMTrigger$SCMTriggerCause')
+                    if (byUser) {
+                        echo "Started by ${byUser[0].userId}: run every check."
+                    } else if (byTimer) {
+                        echo 'Nightly build: run the slow checks too.'
+                    } else if (byScm) {
+                        echo 'New commits: run the fast checks.'
+                    }
+                }
+            }
+        }
+
+        stage('What changed?') {
+            steps {
+                script {
+                    // The commits since the last build. Empty on a job's first build.
+                    def changes = describeChanges(currentBuild.changeSets)
+                    for (line in changes) {
+                        echo line
+                    }
+                    echo "${changes.size()} new commit(s) since the last build"
+                }
+            }
+        }
+    }
+}
