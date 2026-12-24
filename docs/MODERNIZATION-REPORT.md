@@ -6,7 +6,7 @@ December 2026. Covers pull requests #1 (foundation), #2 (lessons) and #3 (docs).
 
 The repository held one Java file, `SwapString.java`, from March 2022: seven commits, most
 named "push", made minutes apart to practise triggering a Jenkins job. There was no build
-file, no test, no Jenkinsfile, no README and no licence. No credentials were found in the
+file, no test, no Jenkinsfile, no README and no licence (MIT added in #3). No credentials were found in the
 file or anywhere in its history.
 
 Rewriting was unavoidable in one sense: there was no Jenkins content to modernize. The
@@ -57,6 +57,7 @@ instead. The Maven build was also run locally (Java 21, Maven 3.9.11): 21 tests 
 | `.github/dependabot.yml`, `CODEOWNERS`, templates | New | | Weekly updates for Maven, Actions and the Jenkins image | | |
 | `.gitignore`, `.gitattributes`, `.editorconfig` | New | | Ignores `target/`, `.env`, logs; LF line endings | | |
 | `README.md`, `docs/*`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md` | New | No documentation | | | |
+| `LICENSE` | New | No licence, so nobody could legally reuse the lessons | MIT, as in the other learning repositories | Owner's choice | |
 
 ## Dependency report
 
@@ -109,14 +110,12 @@ pinned plugin versions (see risks), JenkinsPipelineUnit for the shared library.
 
 **Low**
 - Builds run on the built-in node (documented as local-only).
-- The repository has no licence. Others cannot legally reuse the lessons until one is added.
 - `pollSCM` and `cron` triggers in the root Jenkinsfile and lesson 10 make a long-running
   local Jenkins build on a schedule; harmless, and shown on purpose.
 
 ## Future improvements
 
 **High priority**
-- Add a licence (MIT, like the other modernized learning repositories), once the owner agrees.
 - Pin plugin versions.
 
 **Medium priority**

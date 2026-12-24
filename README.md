@@ -1,6 +1,7 @@
 # Jenkins Practice
 
 [![CI](https://github.com/logeshlodi/JenkinsPractice/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/JenkinsPractice/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A learning repository for Jenkins pipelines. It started in 2022 as one Java file
 (`SwapString.java`) pushed again and again to practise triggering a Jenkins job. It now has
@@ -158,3 +159,7 @@ shared library.
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+Released under the [MIT License](LICENSE).

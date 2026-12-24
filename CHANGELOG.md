@@ -13,6 +13,7 @@ The 2022 practice file became a Jenkins learning repository.
 - CI that builds on Linux and Windows with Java 21 and 25 and runs every lesson in Jenkins.
 - Docs: learning roadmap, interview preparation, enterprise notes, setup and
   troubleshooting, modernization report. Contributing guide, security policy, templates.
+- MIT licence.
 
 ### Changed
 - `SwapString` moved to `com.lodi.jenkins`. Its methods take two strings and return a
