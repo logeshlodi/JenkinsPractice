@@ -19,3 +19,11 @@ junit
 timestamper
 # cleanWs() step
 ws-cleanup
+# Folders (the Lessons folder)
+cloudbees-folder
+# credentials() and withCredentials (lesson 06)
+credentials-binding
+# Shared libraries (lesson 12)
+pipeline-groovy-lib
+# recordCoverage: JaCoCo coverage on the build page (lesson 08)
+coverage

@@ -1,0 +1,43 @@
+// Lesson 11: the same kind of build as lesson 02 and the root Jenkinsfile, in scripted syntax.
+//
+// Scripted pipelines are plain Groovy with Jenkins steps. They came first (2016) and are
+// still common in older repositories. There is no fixed structure: no pipeline, stages or
+// post blocks, and Jenkins cannot check the file before it runs.
+
+// node takes an executor and a workspace, like "agent any".
+node {
+    try {
+        stage('Checkout') {
+            // Declarative checks out the code by itself; scripted has to ask.
+            checkout scm
+        }
+
+        stage('Build') {
+            withEnv(['MAVEN_ARGS=-B -ntp']) {
+                sh './mvnw verify'
+            }
+        }
+
+        stage('Publish') {
+            junit 'target/surefire-reports/TEST-*.xml'
+            archiveArtifacts artifacts: 'target/jenkins-practice.jar', fingerprint: true
+        }
+
+        // Plain Groovy: loops and conditions need no script block.
+        stage('Run with several inputs') {
+            def inputs = [['Logesh', 'Lodi'], ['Hello', 'World']]
+            for (pair in inputs) {
+                sh "java -jar target/jenkins-practice.jar ${pair[0]} ${pair[1]}"
+            }
+        }
+    } catch (err) {
+        // What declarative writes as post { failure { } }.
+        currentBuild.result = 'FAILURE'
+        echo "Build failed: ${err.getMessage()}"
+        throw err
+    } finally {
+        // What declarative writes as post { always { } } and cleanup { }.
+        echo "Finished with ${currentBuild.currentResult}"
+        cleanWs()
+    }
+}

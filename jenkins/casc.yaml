@@ -23,6 +23,38 @@ jenkins:
 unclassified:
   location:
     url: "http://localhost:8080/"
+  # Lesson 12: the shared library in shared-library/ of this repository.
+  globalLibraries:
+    libraries:
+      - name: "practice-library"
+        # The branch to load when a Jenkinsfile does not name a version.
+        defaultVersion: "${PRACTICE_LIBRARY_VERSION:-main}"
+        allowVersionOverride: true
+        implicit: false
+        retriever:
+          modernSCM:
+            libraryPath: "shared-library/"
+            scm:
+              git:
+                remote: "${PRACTICE_REPO_URL:-file:///repo}"
+
+# Lesson 06: two practice credentials. The values come from environment variables
+# (docker-compose.yml, your .env), never from this file.
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: "demo-api-token"
+              description: "Lesson 06: practice secret text"
+              secret: "${DEMO_API_TOKEN}"
+          - usernamePassword:
+              scope: GLOBAL
+              id: "demo-user"
+              description: "Lesson 06: practice user name and password"
+              username: "practice-user"
+              password: "${DEMO_PASSWORD}"
 
 # Job DSL: jobs described in code instead of created by hand.
 jobs:
@@ -40,6 +72,44 @@ jobs:
               }
             }
             scriptPath('Jenkinsfile')
+          }
+        }
+      }
+
+      // One job per lesson in pipelines/, inside a Lessons folder. The list is written out,
+      // so a new lesson is a reviewed change to this file.
+      folder('lessons') {
+        displayName('Lessons')
+        description('One job per folder in pipelines/. Run them in order.')
+      }
+      [
+        '01-hello-world',
+        '02-stages-and-steps',
+        '03-environment-and-parameters',
+        '04-when-conditions',
+        '05-post-and-error-handling',
+        '06-credentials',
+        '07-parallel-and-matrix',
+        '08-artifacts-and-reports',
+        '09-timeouts-retry-and-input',
+        '10-triggers-and-build-causes',
+        '11-scripted-pipeline',
+        '12-shared-library'
+      ].each { lesson ->
+        pipelineJob('lessons/' + lesson) {
+          description('See pipelines/' + lesson + '/README.md')
+          definition {
+            cpsScm {
+              scm {
+                git {
+                  remote {
+                    url('${PRACTICE_REPO_URL:-file:///repo}')
+                  }
+                  branch('${PRACTICE_BRANCH:-*/main}')
+                }
+              }
+              scriptPath('pipelines/' + lesson + '/Jenkinsfile')
+            }
           }
         }
       }

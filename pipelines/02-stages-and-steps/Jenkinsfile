@@ -1,0 +1,65 @@
+// Lesson 02: several stages and the steps you use every day.
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Shell commands') {
+            steps {
+                // sh runs a shell command on a Linux or macOS agent; bat runs one on Windows.
+                sh 'echo "Running on $(uname -s) as $(whoami)"'
+
+                // A multi-line script: one shell, so cd and variables carry over.
+                sh '''
+                    set -eu
+                    mkdir -p work
+                    cd work
+                    echo "Workspace: $(pwd)"
+                '''
+            }
+        }
+
+        stage('Capture output') {
+            steps {
+                script {
+                    // returnStdout gives the output back to the pipeline instead of the log.
+                    // trim() removes the newline at the end.
+                    def javaVersion = sh(script: 'java -version 2>&1 | head -n 1', returnStdout: true).trim()
+                    echo "The agent has: ${javaVersion}"
+
+                    // returnStatus gives the exit code instead of failing the build.
+                    def status = sh(script: 'test -f pom.xml', returnStatus: true)
+                    echo(status == 0 ? 'pom.xml is in the workspace' : 'pom.xml is missing')
+                }
+            }
+        }
+
+        stage('Files') {
+            steps {
+                // writeFile and readFile work on every agent, with no shell needed.
+                writeFile file: 'work/greeting.txt', text: 'Hello from writeFile\n'
+                script {
+                    def text = readFile('work/greeting.txt').trim()
+                    echo "readFile returned: ${text}"
+                }
+                // dir runs the steps inside it in a sub-folder of the workspace.
+                dir('work') {
+                    sh 'ls -l'
+                }
+            }
+        }
+
+        stage('Same job on Linux and Windows') {
+            steps {
+                script {
+                    // isUnix() tells which shell the agent has, so one Jenkinsfile can serve both.
+                    if (isUnix()) {
+                        sh 'echo "This agent runs sh"'
+                    } else {
+                        bat 'echo This agent runs bat'
+                    }
+                }
+            }
+        }
+    }
+}

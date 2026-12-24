@@ -50,8 +50,8 @@ jobs:
 
   jenkins:
     # The real check for a Jenkins repository: start the local Jenkins from
-    # docker-compose.yml and run the Jenkinsfile in it, exactly as a learner would.
-    name: Jenkinsfile in a real Jenkins (Docker)
+    # docker-compose.yml and run the Jenkinsfile and every lesson in it, as a learner would.
+    name: Jenkinsfile and lessons in a real Jenkins (Docker)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -63,11 +63,14 @@ jobs:
         run: |
           git switch -c ci-under-test
           echo "PRACTICE_BRANCH=*/ci-under-test" >> "$GITHUB_ENV"
-      - name: Generate a one-time admin password
+          echo "PRACTICE_LIBRARY_VERSION=ci-under-test" >> "$GITHUB_ENV"
+      - name: Generate a one-time admin password and practice secrets
         run: |
-          password="$(openssl rand -hex 16)"
-          echo "::add-mask::$password"
-          echo "JENKINS_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          for name in JENKINS_ADMIN_PASSWORD DEMO_API_TOKEN DEMO_PASSWORD; do
+            value="$(openssl rand -hex 16)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
       - name: Build the image and start Jenkins
         run: docker compose up -d --build --wait --wait-timeout 300
       - name: Plugins that were installed
@@ -76,8 +79,8 @@ jobs:
           curl -sSfg -u "admin:$JENKINS_ADMIN_PASSWORD" \
             "http://localhost:8080/pluginManager/api/json?depth=1&tree=plugins[shortName,version]" \
             | jq -r '.plugins | sort_by(.shortName)[] | "\(.shortName):\(.version)"' | tee jenkins-plugins.txt
-      - name: Run the jenkinspractice job
-        run: jenkins/run-job.sh jenkinspractice SUCCESS
+      - name: Validate the Jenkinsfiles, then run the root job and every lesson
+        run: jenkins/run-all-lessons.sh
       - name: Jenkins logs
         if: failure()
         run: docker compose logs jenkins

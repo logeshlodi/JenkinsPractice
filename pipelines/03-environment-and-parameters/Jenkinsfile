@@ -1,0 +1,64 @@
+// Lesson 03: environment variables and build parameters.
+
+pipeline {
+    agent any
+
+    // Parameters turn "Build Now" into "Build with Parameters". The first build of a new job
+    // registers them, and uses these defaults.
+    parameters {
+        string(name: 'GREETING', defaultValue: 'Hello', description: 'Word to greet with')
+        choice(name: 'TARGET', choices: ['dev', 'test', 'prod'], description: 'Where to pretend to deploy')
+        booleanParam(name: 'VERBOSE', defaultValue: false, description: 'Print every environment variable')
+    }
+
+    // Variables for the whole pipeline. Values are strings.
+    environment {
+        APP_NAME = 'jenkins-practice'
+        // One variable can use another, and parameters.
+        RELEASE_LABEL = "${APP_NAME}-${params.TARGET}"
+    }
+
+    stages {
+        stage('Built-in variables') {
+            steps {
+                // Jenkins sets these for every build.
+                echo "Job ${env.JOB_NAME}, build #${env.BUILD_NUMBER}"
+                echo "Build page: ${env.BUILD_URL}"
+                echo "Workspace: ${env.WORKSPACE}"
+                // GIT_COMMIT and GIT_BRANCH come from the automatic checkout.
+                echo "Commit ${env.GIT_COMMIT} on ${env.GIT_BRANCH}"
+            }
+        }
+
+        stage('Parameters') {
+            steps {
+                echo "${params.GREETING}, ${params.TARGET}!"
+                echo "Release label: ${env.RELEASE_LABEL}"
+                // Parameters are also environment variables, so the shell sees them.
+                sh 'echo "The shell sees GREETING=$GREETING and TARGET=$TARGET"'
+            }
+        }
+
+        stage('Stage-only variable') {
+            environment {
+                STAGE_COLOUR = 'green'          // exists only inside this stage
+            }
+            steps {
+                sh 'echo "STAGE_COLOUR is $STAGE_COLOUR"'
+                // withEnv sets variables for just the steps inside it.
+                withEnv(['TEMP_SETTING=on']) {
+                    sh 'echo "TEMP_SETTING is $TEMP_SETTING"'
+                }
+            }
+        }
+
+        stage('All variables') {
+            when {
+                expression { params.VERBOSE }
+            }
+            steps {
+                sh 'env | sort'
+            }
+        }
+    }
+}

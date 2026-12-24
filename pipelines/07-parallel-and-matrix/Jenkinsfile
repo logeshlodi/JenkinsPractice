@@ -1,0 +1,70 @@
+// Lesson 07: run work side by side with parallel and matrix.
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Parallel checks') {
+            // If one branch fails, stop the others at once instead of waiting for them.
+            failFast true
+            parallel {
+                stage('Unit tests') {
+                    steps {
+                        echo 'Pretend unit tests (5 seconds)'
+                        sleep time: 5, unit: 'SECONDS'
+                    }
+                }
+                stage('Static analysis') {
+                    steps {
+                        echo 'Pretend static analysis (5 seconds)'
+                        sleep time: 5, unit: 'SECONDS'
+                    }
+                }
+                stage('Licence check') {
+                    steps {
+                        echo 'Pretend licence check (5 seconds)'
+                        sleep time: 5, unit: 'SECONDS'
+                    }
+                }
+            }
+        }
+
+        stage('Browser matrix') {
+            // A matrix runs the same stages for every combination of the axes:
+            // here 2 platforms x 3 browsers = 6 cells, minus the excluded one = 5.
+            matrix {
+                axes {
+                    axis {
+                        name 'PLATFORM'
+                        values 'linux', 'windows'
+                    }
+                    axis {
+                        name 'BROWSER'
+                        values 'chrome', 'firefox', 'edge'
+                    }
+                }
+                excludes {
+                    // Edge on Linux is not part of this team's support list.
+                    exclude {
+                        axis {
+                            name 'PLATFORM'
+                            values 'linux'
+                        }
+                        axis {
+                            name 'BROWSER'
+                            values 'edge'
+                        }
+                    }
+                }
+                stages {
+                    stage('Tests') {
+                        steps {
+                            // With real agents you would add: agent { label "${PLATFORM}" }
+                            echo "Pretend UI tests on ${BROWSER} / ${PLATFORM}"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,53 @@
+// Lesson 12: reuse pipeline code from a shared library.
+//
+// The library lives in shared-library/ in this repository. jenkins/casc.yaml registers it
+// under the name practice-library. @Library loads it, and the import after it makes the
+// class in shared-library/src available. With nothing to import you write:
+//     @Library('practice-library') _
+@Library('practice-library') import com.lodi.jenkins.BuildInfo
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Custom step from vars/') {
+            steps {
+                // vars/greet.groovy becomes a step called greet.
+                greet name: 'Logesh'
+                greet()
+            }
+        }
+
+        stage('Standard build from the library') {
+            steps {
+                // One line for a team-wide build: every repository calls the same step,
+                // and the library owns the Maven flags.
+                mavenBuild goals: 'verify'
+            }
+        }
+
+        stage('Class from src/') {
+            steps {
+                script {
+                    def info = new BuildInfo(env.JOB_NAME, env.BUILD_NUMBER)
+                    echo "Release label from the library: ${info.releaseLabel()}"
+                }
+            }
+        }
+
+        stage('Resource file') {
+            steps {
+                script {
+                    // libraryResource reads a file from the library's resources/ folder.
+                    echo libraryResource('com/lodi/jenkins/banner.txt')
+                }
+            }
+        }
+    }
+
+    post {
+        cleanup {
+            cleanWs()
+        }
+    }
+}

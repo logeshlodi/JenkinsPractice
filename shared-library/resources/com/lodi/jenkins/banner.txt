@@ -1,0 +1,4 @@
+=====================================================
+ This text comes from shared-library/resources,
+ loaded with libraryResource.
+=====================================================

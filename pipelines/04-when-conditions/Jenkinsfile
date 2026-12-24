@@ -1,0 +1,68 @@
+// Lesson 04: run a stage only when a condition holds.
+
+pipeline {
+    agent any
+
+    environment {
+        DEPLOY_TARGET = 'practice'
+    }
+
+    stages {
+        stage('Always') {
+            steps {
+                echo 'This stage has no when block, so it always runs.'
+            }
+        }
+
+        stage('Only for production') {
+            // environment: compare a variable with a value. Here it does not match: skipped.
+            when {
+                environment name: 'DEPLOY_TARGET', value: 'production'
+            }
+            steps {
+                echo 'You will not see this line.'
+            }
+        }
+
+        stage('Only on main') {
+            // In a multibranch job you would write: when { branch 'main' }.
+            // This lesson is a plain pipeline job, which has no BRANCH_NAME, so it checks the
+            // branch Git checked out instead. CI builds the branch ci-under-test: skipped there.
+            when {
+                expression { env.GIT_BRANCH?.endsWith('/main') }
+            }
+            steps {
+                echo 'Building main.'
+            }
+        }
+
+        stage('Started by a person') {
+            // triggeredBy: why the build started. A person or the REST API with a user's
+            // credentials gives UserIdCause; a timer gives TimerTrigger.
+            when {
+                triggeredBy 'UserIdCause'
+            }
+            steps {
+                echo 'A user started this build.'
+            }
+        }
+
+        stage('Combined conditions') {
+            when {
+                // allOf = and, anyOf = or, not = not.
+                allOf {
+                    not { environment name: 'DEPLOY_TARGET', value: 'production' }
+                    anyOf {
+                        expression { return Integer.parseInt(env.BUILD_NUMBER) > 0 }
+                        changelog '.*\\[release\\].*'
+                    }
+                }
+                // Check the condition before taking an agent, so a skipped stage costs nothing.
+                beforeAgent true
+            }
+            steps {
+                echo 'Not production, and the build number is positive.'
+            }
+        }
+    }
+}
