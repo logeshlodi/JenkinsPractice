@@ -65,6 +65,7 @@ real project would use.
 │   ├── run-job.sh               Starts a job through the REST API and waits for the result
 │   ├── validate-jenkinsfile.sh  Checks declarative Jenkinsfiles without running them
 │   └── run-all-lessons.sh       Validates and runs every job, as CI does
+├── docs/                        Roadmap, interview prep, enterprise notes, setup, report
 ├── src/main/java/com/lodi/jenkins/SwapString.java      The application the pipeline builds
 └── src/test/java/com/lodi/jenkins/SwapStringTest.java  Its tests
 ```
@@ -128,6 +129,32 @@ GitHub Actions (`.github/workflows/ci.yml`) runs two kinds of jobs on every pull
 | The job does not see your change | Jenkins clones the repository, so commit the change first |
 | `docker compose up` fails while installing plugins | The image build downloads plugins from updates.jenkins.io; check your network or proxy |
 
-## Roadmap
+## Documentation
 
-- Interview preparation, enterprise notes and a validation report in `docs/`
+| Document | For |
+|----------|-----|
+| [Learning roadmap](docs/LEARNING-ROADMAP.md) | The order to work through the lessons, with exercises |
+| [Interview preparation](docs/INTERVIEW-PREP.md) | Questions from beginner to advanced, scenarios, common mistakes |
+| [Enterprise notes](docs/ENTERPRISE-NOTES.md) | What changes on a shared Jenkins: agents, multibranch, plugins, security |
+| [Setup and troubleshooting](docs/SETUP-AND-TROUBLESHOOTING.md) | Installing, IDE setup, everyday commands, fixing common errors |
+| [Modernization report](docs/MODERNIZATION-REPORT.md) | What changed from the 2022 version and why, with validation results |
+
+## Best practices this repository follows
+
+- The pipeline is code in the repository, reviewed like any other change.
+- Jenkins itself is code too: image, plugins, configuration and jobs are files.
+- No secrets in files; credentials come from the environment and stay in `withCredentials`.
+- Every build has a timeout and a discard policy.
+- Tests are published in `post { always { } }`, so failures still get a report.
+- The jar that passed the tests is the one that is archived and run.
+- Every example runs in CI, so the lessons cannot rot.
+
+## Future enhancements
+
+See [Future improvements](docs/MODERNIZATION-REPORT.md#future-improvements): pinned plugin
+versions, a Docker or Kubernetes agent lesson, a multibranch lesson, and tests for the
+shared library.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
