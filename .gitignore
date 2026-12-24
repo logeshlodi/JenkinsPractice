@@ -1,0 +1,23 @@
+# Build output
+target/
+
+# Local settings and secrets for docker compose (copy .env.example)
+.env
+
+# Logs that jenkins/run-job.sh saves
+jenkins-logs/
+
+# IDE files (IntelliJ: open pom.xml; Eclipse: Import > Existing Maven Projects)
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+*.log

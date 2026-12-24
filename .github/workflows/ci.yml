@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # The Maven build on its own, without Jenkins: on Linux and Windows, on Java 21 (the
+    # version Jenkins' image ships) and Java 25 (the next LTS).
+    name: build (${{ matrix.os }}, Java ${{ matrix.java }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        java: ['21', '25']
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: Build, test and package
+        run: ./mvnw -B -ntp verify
+      - name: Run the jar
+        run: java -jar target/jenkins-practice.jar
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ matrix.os }}-java${{ matrix.java }}
+          path: |
+            target/surefire-reports
+            target/site/jacoco
+          if-no-files-found: ignore
+
+  jenkins:
+    # The real check for a Jenkins repository: start the local Jenkins from
+    # docker-compose.yml and run the Jenkinsfile in it, exactly as a learner would.
+    name: Jenkinsfile in a real Jenkins (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Put the commit under test on a branch Jenkins can check out
+        # On a pull request the checkout is a detached merge commit; Jenkins builds branches.
+        run: |
+          git switch -c ci-under-test
+          echo "PRACTICE_BRANCH=*/ci-under-test" >> "$GITHUB_ENV"
+      - name: Generate a one-time admin password
+        run: |
+          password="$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          echo "JENKINS_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+      - name: Build the image and start Jenkins
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Plugins that were installed
+        # The exact versions jenkins-plugin-cli picked, kept with the run for reference.
+        run: |
+          curl -sSfg -u "admin:$JENKINS_ADMIN_PASSWORD" \
+            "http://localhost:8080/pluginManager/api/json?depth=1&tree=plugins[shortName,version]" \
+            | jq -r '.plugins | sort_by(.shortName)[] | "\(.shortName):\(.version)"' | tee jenkins-plugins.txt
+      - name: Run the jenkinspractice job
+        run: jenkins/run-job.sh jenkinspractice SUCCESS
+      - name: Jenkins logs
+        if: failure()
+        run: docker compose logs jenkins
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: jenkins-logs
+          path: |
+            jenkins-logs
+            jenkins-plugins.txt
+          if-no-files-found: ignore
+      - name: Stop Jenkins
+        if: always()
+        run: docker compose down -v

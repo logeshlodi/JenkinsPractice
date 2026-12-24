@@ -1,0 +1,45 @@
+# Jenkins Configuration as Code (JCasC): the whole Jenkins setup as one reviewable file.
+# Jenkins reads it at every start, so a change here plus a restart is a configuration change.
+# ${NAME} and ${NAME:-default} come from environment variables (see docker-compose.yml);
+# that is how the admin password stays out of the repository.
+
+jenkins:
+  systemMessage: >-
+    JenkinsPractice learning Jenkins. Everything here is set up by jenkins/casc.yaml;
+    changes made in the UI are lost when the container is rebuilt.
+  # Builds run on the built-in node so the lessons need no extra agent. On a shared Jenkins,
+  # set this to 0 and build on agents only: a build on the controller can read its files.
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_USER:-admin}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+
+# Job DSL: jobs described in code instead of created by hand.
+jobs:
+  - script: |
+      pipelineJob('jenkinspractice') {
+        description('Builds, tests, packages and runs SwapString with the Jenkinsfile at the repository root.')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('${PRACTICE_REPO_URL:-file:///repo}')
+                }
+                branch('${PRACTICE_BRANCH:-*/main}')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
