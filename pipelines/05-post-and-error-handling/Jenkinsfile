@@ -46,7 +46,9 @@ pipeline {
         }
     }
 
-    // post at pipeline level: the conditions are checked in this order.
+    // post at pipeline level. Whatever order you write them in, Jenkins checks them in a fixed
+    // order: always, changed, fixed, regression, aborted, failure, success, unstable,
+    // unsuccessful, and cleanup last.
     post {
         always   { echo 'always: runs whatever the result' }
         changed  { echo 'changed: the result differs from the previous build' }
