@@ -39,7 +39,7 @@ a report, a passing lesson. Every lesson runs in the local Jenkins (`docker comp
 | 10 Triggers and build causes | Start builds from commits and schedules; react to the cause |
 
 **Exercise:** raise the coverage quality gate in lesson 08 to 90 % and see the build turn
-UNSTABLE. Then write the test for `SwapString.main` that brings it back.
+UNSTABLE. Then write the test for `SwapStringExample.main` that brings it back.
 
 ## Stage 4: Scale it out (one to two days)
 
@@ -48,7 +48,7 @@ UNSTABLE. Then write the test for `SwapString.main` that brings it back.
 | 11 Scripted pipeline | Read older pipelines and convert them to declarative |
 | 12 Shared library | Move repeated pipeline code into a versioned library |
 
-Then read `docs/ENTERPRISE-NOTES.md` for what changes on a shared Jenkins: agents instead of
+Then read `docs/enterprise-notes.md` for what changes on a shared Jenkins: agents instead of
 the built-in node, multibranch jobs and webhooks, folders and permissions, backups.
 
 **Exercise:** add a `vars/notify.groovy` step to the library that prints the build result,
@@ -56,7 +56,7 @@ call it from `post { always { } }` in lesson 12, and run `jenkins/run-all-lesson
 
 ## Stage 5: Interview ready
 
-Go through `docs/INTERVIEW-PREP.md`. For each scenario, say your answer out loud, then
+Go through `docs/interview-prep.md`. For each scenario, say your answer out loud, then
 check it against the lesson it points to.
 
 ## After this repository

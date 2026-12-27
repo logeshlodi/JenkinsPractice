@@ -1,4 +1,4 @@
-package com.lodi.jenkins
+package io.github.logeshlodi.jenkins
 
 /**
  * A plain class in the library's src/ folder. Pipelines save their state between steps,

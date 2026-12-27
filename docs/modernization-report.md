@@ -18,7 +18,7 @@ and its example values, and the repository was grown into a Jenkins learning pat
 | Overall | 10/100 | 88/100 | |
 | Learning quality | 10 | 90 | 12 ordered lessons, each with a README and a running job |
 | Enterprise readiness | 0 | 80 | JCasC, Job DSL, credentials, shared library; agents and multibranch explained, not run |
-| Interview readiness | 0 | 90 | `docs/INTERVIEW-PREP.md`, 10 topics plus scenarios |
+| Interview readiness | 0 | 90 | `docs/interview-prep.md`, 10 topics plus scenarios |
 | Code quality | 30 | 90 | Package, pure methods, null checks, `-Werror` |
 | Maintainability | 20 | 85 | Dependabot for Maven, Actions and the Jenkins image; plugins not pinned (see risks) |
 | Documentation | 0 | 90 | README, roadmap, enterprise notes, setup and troubleshooting, this report |
@@ -30,7 +30,7 @@ The scores are my judgement against the goals in the modernization brief, not a 
 | Check | Where | Result |
 |-------|-------|--------|
 | `./mvnw verify` (21 tests) | CI: Ubuntu and Windows, Java 21 and 25 | Pass |
-| `java -jar target/jenkins-practice.jar` | CI, all four builds | Prints both swaps |
+| `java -jar target/learn-jenkins-pipelines.jar` | CI, all four builds | Prints both swaps |
 | Every declarative Jenkinsfile validated by Jenkins | CI `jenkins` job | 12 of 12 OK (lesson 11 is scripted, so it is run, not validated) |
 | Root `jenkinspractice` job in Jenkins 2.580.3 LTS | CI `jenkins` job | SUCCESS |
 | Lessons 01 to 12 in Jenkins | CI `jenkins` job | All SUCCESS; lesson 03 run twice (defaults, then parameters) |
@@ -45,8 +45,8 @@ instead. The Maven build was also run locally (Java 21, Maven 3.9.11): 21 tests 
 
 | File | Purpose | Problems found | Change | Reason | Impact |
 |------|---------|----------------|--------|--------|--------|
-| `SwapString.java` → `src/main/java/com/lodi/jenkins/SwapString.java` | The two swaps | Default package; both methods changed shared instance fields, so the second demo started from the first one's result; methods only printed; `null` became the text "null"; `String temp=null` then reassigned | Package `com.lodi.jenkins`; static methods taking two strings and returning an immutable `Pair` record; null rejected with a message; `main` accepts two arguments; `withoutThirdVariable` renamed `swapWithoutThirdVariable` | Testable, independent examples; a class others can import | Breaking only for anyone calling the old instance methods (none in the repository) |
-| `src/test/.../SwapStringTest.java` | New | | 21 JUnit 6 tests: both swaps on normal, empty, equal, overlapping and non-ASCII strings; null; demo output | Jenkins needs a test report to show | |
+| `SwapString.java` → `src/main/java/io/github/logeshlodi/jenkins/SwapStringExample.java` | The two swaps | Default package; both methods changed shared instance fields, so the second demo started from the first one's result; methods only printed; `null` became the text "null"; `String temp=null` then reassigned | Package `io.github.logeshlodi.jenkins`; static methods taking two strings and returning an immutable `Pair` record; null rejected with a message; `main` accepts two arguments; `withoutThirdVariable` renamed `swapWithoutThirdVariable` | Testable, independent examples; a class others can import | Breaking only for anyone calling the old instance methods (none in the repository) |
+| `src/test/.../SwapStringExampleTest.java` | New | | 21 JUnit 6 tests: both swaps on normal, empty, equal, overlapping and non-ASCII strings; null; demo output | Jenkins needs a test report to show | |
 | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/` | New | No build existed | Maven wrapper 3.3.4 / Maven 3.10.3, Java 21, JUnit 6.1.3, AssertJ 3.27.7, JaCoCo 0.8.16, surefire 3.7.0, jar with `Main-Class` | One command builds everywhere | |
 | `Jenkinsfile` | New | | Declarative pipeline: options, `pollSCM`, `MAVEN_ARGS`, Build, Test (`junit`), Archive, Run, `post` | The pipeline the repository is named for | |
 | `jenkins/Dockerfile`, `plugins.txt`, `casc.yaml` | New | | Jenkins 2.580.3 LTS (JDK 21), 12 plugins, JCasC with admin from the environment, credentials, library, Job DSL jobs | Reproducible Jenkins with no clicks | |
@@ -80,7 +80,7 @@ pinned plugin versions (see risks), JenkinsPipelineUnit for the shared library.
 
 - **Duplicate code:** none in Java. `run-job.sh` and `validate-jenkinsfile.sh` share a few
   lines of crumb handling; kept separate so each script reads on its own.
-- **Complexity:** `SwapString` cyclomatic complexity 8 (Coverage plugin).
+- **Complexity:** `SwapStringExample` cyclomatic complexity 8 (Coverage plugin).
 - **Naming:** methods start with a verb; lessons are numbered folders with readable names.
 - **Tests:** parameterized over both methods, edge cases named; branch coverage of `main`
   (argument handling) is untested on purpose, as the lesson 08 exercise in the roadmap.

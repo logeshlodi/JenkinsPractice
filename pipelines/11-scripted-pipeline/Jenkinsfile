@@ -20,14 +20,14 @@ node {
 
         stage('Publish') {
             junit 'target/surefire-reports/TEST-*.xml'
-            archiveArtifacts artifacts: 'target/jenkins-practice.jar', fingerprint: true
+            archiveArtifacts artifacts: 'target/learn-jenkins-pipelines.jar', fingerprint: true
         }
 
         // Plain Groovy: loops and conditions need no script block.
         stage('Run with several inputs') {
             def inputs = [['Logesh', 'Lodi'], ['Hello', 'World']]
             for (pair in inputs) {
-                sh "java -jar target/jenkins-practice.jar ${pair[0]} ${pair[1]}"
+                sh "java -jar target/learn-jenkins-pipelines.jar ${pair[0]} ${pair[1]}"
             }
         }
     } catch (err) {

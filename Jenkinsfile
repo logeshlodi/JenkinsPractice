@@ -59,13 +59,13 @@ pipeline {
             steps {
                 // Keep the jar with the build. The fingerprint lets Jenkins trace which
                 // build made a given jar file.
-                archiveArtifacts artifacts: 'target/jenkins-practice.jar', fingerprint: true
+                archiveArtifacts artifacts: 'target/learn-jenkins-pipelines.jar', fingerprint: true
             }
         }
 
         stage('Run') {
             steps {
-                sh 'java -jar target/jenkins-practice.jar'
+                sh 'java -jar target/learn-jenkins-pipelines.jar'
             }
         }
     }

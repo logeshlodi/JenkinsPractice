@@ -60,7 +60,7 @@ credentials:
 jobs:
   - script: |
       pipelineJob('jenkinspractice') {
-        description('Builds, tests, packages and runs SwapString with the Jenkinsfile at the repository root.')
+        description('Builds, tests, packages and runs SwapStringExample with the Jenkinsfile at the repository root.')
         definition {
           cpsScm {
             scm {

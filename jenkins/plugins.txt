@@ -1,7 +1,7 @@
 # Plugins for the local learning Jenkins, installed by jenkins-plugin-cli when the image is built.
 # Without a version, jenkins-plugin-cli takes the newest release that works with the Jenkins
 # version in jenkins/Dockerfile. A team would pin each one (name:version) and update them on
-# purpose; see docs/SETUP-AND-TROUBLESHOOTING.md.
+# purpose; see docs/setup-and-troubleshooting.md.
 
 # Jenkins configured from jenkins/casc.yaml instead of clicks in the UI
 configuration-as-code

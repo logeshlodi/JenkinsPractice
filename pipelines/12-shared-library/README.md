@@ -1,8 +1,8 @@
 # 12 Shared library
 
 **Shows:** a global shared library with a custom step (`vars/greet.groovy`), a build step
-that wraps Maven (`vars/mavenBuild.groovy`), a Groovy class (`src/com/lodi/jenkins/BuildInfo.groovy`)
-and a resource file (`resources/com/lodi/jenkins/banner.txt`).
+that wraps Maven (`vars/mavenBuild.groovy`), a Groovy class (`src/io/github/logeshlodi/jenkins/BuildInfo.groovy`)
+and a resource file (`resources/io/github/logeshlodi/jenkins/banner.txt`).
 
 **Where it comes from:** `jenkins/casc.yaml` registers `shared-library/` in this repository
 as the library `practice-library`, with `libraryPath`. A real team keeps the library in its

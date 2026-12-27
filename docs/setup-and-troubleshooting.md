@@ -31,7 +31,7 @@ Open http://localhost:8080, sign in, and look at the builds `run-all-lessons.sh`
 | Task | Command |
 |------|---------|
 | Build and test the app | `./mvnw verify` |
-| Run the app | `java -jar target/jenkins-practice.jar [first second]` |
+| Run the app | `java -jar target/learn-jenkins-pipelines.jar [first second]` |
 | Coverage report | open `target/site/jacoco/index.html` after `./mvnw verify` |
 | Start Jenkins | `docker compose up -d --build --wait` |
 | Jenkins logs | `docker compose logs -f jenkins` |

@@ -6,6 +6,6 @@
 
 - [ ] `./mvnw verify` passes
 - [ ] `jenkins/run-all-lessons.sh` passes (or CI's `jenkins` job is green)
-- [ ] New lessons are listed in `jenkins/casc.yaml`, README and `docs/LEARNING-ROADMAP.md`
+- [ ] New lessons are listed in `jenkins/casc.yaml`, README and `docs/learning-roadmap.md`
 - [ ] No real passwords, tokens or personal data
 - [ ] `CHANGELOG.md` updated if a learner would notice

@@ -4,7 +4,7 @@
 // under the name practice-library. @Library loads it, and the import after it makes the
 // class in shared-library/src available. With nothing to import you write:
 //     @Library('practice-library') _
-@Library('practice-library') import com.lodi.jenkins.BuildInfo
+@Library('practice-library') import io.github.logeshlodi.jenkins.BuildInfo
 
 pipeline {
     agent any
@@ -39,7 +39,7 @@ pipeline {
             steps {
                 script {
                     // libraryResource reads a file from the library's resources/ folder.
-                    echo libraryResource('com/lodi/jenkins/banner.txt')
+                    echo libraryResource('io/github/logeshlodi/jenkins/banner.txt')
                 }
             }
         }

@@ -13,13 +13,13 @@ runs in the local Jenkins and in CI, and teaches one idea.
 - **No secrets.** Use credentials created in `casc.yaml` from environment variables, and
   single quotes around anything secret in `sh`.
 - **New plugins** go in `jenkins/plugins.txt` with a comment saying which lesson needs them.
-- **Keep the app small.** `SwapString` exists to be built; change it only when a lesson needs it.
+- **Keep the app small.** `SwapStringExample` exists to be built; change it only when a lesson needs it.
 
 ## Before you open a pull request
 
 1. `./mvnw verify` passes.
 2. `jenkins/run-all-lessons.sh` passes against the local Jenkins (or let CI run it).
-3. README, `docs/LEARNING-ROADMAP.md` and `docs/INTERVIEW-PREP.md` mention new lessons.
+3. README, `docs/learning-roadmap.md` and `docs/interview-prep.md` mention new lessons.
 4. `CHANGELOG.md` mentions anything a learner would notice.
 
 ## Commit messages
