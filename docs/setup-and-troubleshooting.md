@@ -15,8 +15,8 @@ Maven 3.10.3 the first time.
 ## Step by step
 
 ```bash
-git clone https://github.com/logeshlodi/JenkinsPractice.git
-cd JenkinsPractice
+git clone https://github.com/logeshlodi/learn-jenkins-pipelines.git
+cd learn-jenkins-pipelines
 ./mvnw verify                                 # 21 tests, jar in target/
 cp .env.example .env                          # set JENKINS_ADMIN_PASSWORD
 docker compose up -d --build --wait           # first build downloads plugins: a few minutes

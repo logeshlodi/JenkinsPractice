@@ -17,7 +17,7 @@
         Learning repository: Jenkins pipelines from the first Jenkinsfile to an enterprise setup,
         with a local Jenkins in Docker that runs every example.
     </description>
-    <url>https://github.com/logeshlodi/JenkinsPractice</url>
+    <url>https://github.com/logeshlodi/learn-jenkins-pipelines</url>
 
     <properties>
         <!--

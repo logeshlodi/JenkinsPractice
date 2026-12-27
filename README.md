@@ -1,6 +1,6 @@
 # Jenkins Practice
 
-[![CI](https://github.com/logeshlodi/JenkinsPractice/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/JenkinsPractice/actions/workflows/ci.yml)
+[![CI](https://github.com/logeshlodi/learn-jenkins-pipelines/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/learn-jenkins-pipelines/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A learning repository for Jenkins pipelines. It started in 2022 as one Java file
