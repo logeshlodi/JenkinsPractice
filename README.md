@@ -1,6 +1,6 @@
 # Jenkins Practice
 
-[![CI](https://github.com/logeshlodi/JenkinsPractice/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/JenkinsPractice/actions/workflows/ci.yml)
+[![CI](https://github.com/logeshlodi/learn-jenkins-pipelines/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/learn-jenkins-pipelines/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A learning repository for Jenkins pipelines. It started in 2022 as one Java file
@@ -67,8 +67,8 @@ real project would use.
 │   ├── validate-jenkinsfile.sh  Checks declarative Jenkinsfiles without running them
 │   └── run-all-lessons.sh       Validates and runs every job, as CI does
 ├── docs/                        Roadmap, interview prep, enterprise notes, setup, report
-├── src/main/java/com/lodi/jenkins/SwapString.java      The application the pipeline builds
-└── src/test/java/com/lodi/jenkins/SwapStringTest.java  Its tests
+├── src/main/java/io/github/logeshlodi/jenkins/SwapStringExample.java      The application the pipeline builds
+└── src/test/java/io/github/logeshlodi/jenkins/SwapStringExampleTest.java  Its tests
 ```
 
 ## Prerequisites
@@ -81,8 +81,8 @@ real project would use.
 
 ```bash
 ./mvnw verify                         # compile, test, coverage, jar
-java -jar target/jenkins-practice.jar # prints both swaps of "Logesh Lodi"
-java -jar target/jenkins-practice.jar Hello World
+java -jar target/learn-jenkins-pipelines.jar # prints both swaps of "Logesh Lodi"
+java -jar target/learn-jenkins-pipelines.jar Hello World
 ```
 
 On Windows, use `mvnw.cmd verify`.
@@ -134,11 +134,11 @@ GitHub Actions (`.github/workflows/ci.yml`) runs two kinds of jobs on every pull
 
 | Document | For |
 |----------|-----|
-| [Learning roadmap](docs/LEARNING-ROADMAP.md) | The order to work through the lessons, with exercises |
-| [Interview preparation](docs/INTERVIEW-PREP.md) | Questions from beginner to advanced, scenarios, common mistakes |
-| [Enterprise notes](docs/ENTERPRISE-NOTES.md) | What changes on a shared Jenkins: agents, multibranch, plugins, security |
-| [Setup and troubleshooting](docs/SETUP-AND-TROUBLESHOOTING.md) | Installing, IDE setup, everyday commands, fixing common errors |
-| [Modernization report](docs/MODERNIZATION-REPORT.md) | What changed from the 2022 version and why, with validation results |
+| [Learning roadmap](docs/learning-roadmap.md) | The order to work through the lessons, with exercises |
+| [Interview preparation](docs/interview-prep.md) | Questions from beginner to advanced, scenarios, common mistakes |
+| [Enterprise notes](docs/enterprise-notes.md) | What changes on a shared Jenkins: agents, multibranch, plugins, security |
+| [Setup and troubleshooting](docs/setup-and-troubleshooting.md) | Installing, IDE setup, everyday commands, fixing common errors |
+| [Modernization report](docs/modernization-report.md) | What changed from the 2022 version and why, with validation results |
 
 ## Best practices this repository follows
 
@@ -152,7 +152,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs two kinds of jobs on every pull
 
 ## Future enhancements
 
-See [Future improvements](docs/MODERNIZATION-REPORT.md#future-improvements): pinned plugin
+See [Future improvements](docs/modernization-report.md#future-improvements): pinned plugin
 versions, a Docker or Kubernetes agent lesson, a multibranch lesson, and tests for the
 shared library.
 

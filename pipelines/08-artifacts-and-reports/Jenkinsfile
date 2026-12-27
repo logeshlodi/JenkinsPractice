@@ -33,10 +33,10 @@ pipeline {
 
         stage('Keep the jar') {
             steps {
-                archiveArtifacts artifacts: 'target/jenkins-practice.jar', fingerprint: true
+                archiveArtifacts artifacts: 'target/learn-jenkins-pipelines.jar', fingerprint: true
                 // stash keeps files for a later stage of this build, even on another agent.
                 // Unlike archiveArtifacts, a stash is deleted when the build ends.
-                stash name: 'app', includes: 'target/jenkins-practice.jar'
+                stash name: 'app', includes: 'target/learn-jenkins-pipelines.jar'
             }
         }
 
@@ -46,7 +46,7 @@ pipeline {
                 dir('smoke') {
                     deleteDir()
                     unstash 'app'
-                    sh 'java -jar target/jenkins-practice.jar Build Once | tee smoke.txt'
+                    sh 'java -jar target/learn-jenkins-pipelines.jar Build Once | tee smoke.txt'
                     sh 'grep -q "Swap with temp: *Once Build" smoke.txt'
                 }
             }

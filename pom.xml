@@ -9,15 +9,15 @@
       purpose: the lessons are about Jenkins, and a build that compiles, tests, packages and
       runs is all a pipeline needs to show its stages.
     -->
-    <groupId>com.lodi</groupId>
-    <artifactId>jenkins-practice</artifactId>
+    <groupId>io.github.logeshlodi</groupId>
+    <artifactId>learn-jenkins-pipelines</artifactId>
     <version>2.0.0-SNAPSHOT</version>
     <name>Jenkins Practice</name>
     <description>
         Learning repository: Jenkins pipelines from the first Jenkinsfile to an enterprise setup,
         with a local Jenkins in Docker that runs every example.
     </description>
-    <url>https://github.com/logeshlodi/JenkinsPractice</url>
+    <url>https://github.com/logeshlodi/learn-jenkins-pipelines</url>
 
     <properties>
         <!--
@@ -73,7 +73,7 @@
     </dependencies>
 
     <build>
-        <!-- A fixed jar name, so the Jenkinsfile and the docs can name target/jenkins-practice.jar. -->
+        <!-- A fixed jar name, so the Jenkinsfile and the docs can name target/learn-jenkins-pipelines.jar. -->
         <finalName>${project.artifactId}</finalName>
         <plugins>
             <plugin>
@@ -156,14 +156,14 @@
                 </configuration>
             </plugin>
             <plugin>
-                <!-- java -jar target/jenkins-practice.jar runs SwapString.main. -->
+                <!-- java -jar target/learn-jenkins-pipelines.jar runs SwapStringExample.main. -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>${jar.plugin.version}</version>
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.lodi.jenkins.SwapString</mainClass>
+                            <mainClass>io.github.logeshlodi.jenkins.SwapStringExample</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

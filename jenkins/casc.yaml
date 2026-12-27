@@ -5,7 +5,7 @@
 
 jenkins:
   systemMessage: >-
-    JenkinsPractice learning Jenkins. Everything here is set up by jenkins/casc.yaml;
+    learn-jenkins-pipelines learning Jenkins. Everything here is set up by jenkins/casc.yaml;
     changes made in the UI are lost when the container is rebuilt.
   # Builds run on the built-in node so the lessons need no extra agent. On a shared Jenkins,
   # set this to 0 and build on agents only: a build on the controller can read its files.
@@ -60,7 +60,7 @@ credentials:
 jobs:
   - script: |
       pipelineJob('jenkinspractice') {
-        description('Builds, tests, packages and runs SwapString with the Jenkinsfile at the repository root.')
+        description('Builds, tests, packages and runs SwapStringExample with the Jenkinsfile at the repository root.')
         definition {
           cpsScm {
             scm {

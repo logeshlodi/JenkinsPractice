@@ -37,7 +37,7 @@ jobs:
       - name: Build, test and package
         run: ./mvnw -B -ntp verify
       - name: Run the jar
-        run: java -jar target/jenkins-practice.jar
+        run: java -jar target/learn-jenkins-pipelines.jar
       - name: Upload test and coverage reports
         if: always()
         uses: actions/upload-artifact@v7

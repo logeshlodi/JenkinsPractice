@@ -29,4 +29,4 @@ Do not copy these to a shared Jenkins:
 - builds on the built-in node (`numExecutors: 2`)
 - a local admin user with full rights (`loggedInUsersCanDoAnything`)
 
-`docs/ENTERPRISE-NOTES.md` explains what to use instead.
+`docs/enterprise-notes.md` explains what to use instead.

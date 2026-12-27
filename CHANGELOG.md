@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Shared naming convention
+- Package `com.lodi.jenkins` to `io.github.logeshlodi.jenkins`, in the Maven code and in the shared library
+  (`shared-library/src/io/github/logeshlodi/jenkins/BuildInfo.groovy`, `resources/io/github/logeshlodi/jenkins/banner.txt`).
+  Lesson 12 imports and loads them from the new path.
+- Maven coordinates `com.lodi:jenkins-practice` to `io.github.logeshlodi:learn-jenkins-pipelines` (versions unchanged),
+  so the jar is now `target/learn-jenkins-pipelines.jar`; the Jenkinsfiles, CI and docs use the new name.
+- `SwapString` to `SwapStringExample` (a runnable `main()` program), test `SwapStringExampleTest`; the swap
+  variables `a`, `b` to `firstValue`, `secondValue`. Output is unchanged.
+- Docs in lowercase kebab-case: `docs/learning-roadmap.md`, `interview-prep.md`, `enterprise-notes.md`,
+  `setup-and-troubleshooting.md`, `modernization-report.md`.
+- The Docker Compose project and image names (`jenkins-practice`), the Jenkins job names and the repository URL stay
+  the same until the repository itself is renamed, so an existing local Jenkins keeps its data.
+
 ## 2.0.0 (December 2026)
 
 The 2022 practice file became a Jenkins learning repository.

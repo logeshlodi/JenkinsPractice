@@ -6,7 +6,7 @@
 **Run it:** job `lessons/08-artifacts-and-reports`.
 
 **Look for:** on the build page, *Test Result* (21 tests), *Coverage Report* and the
-archived `jenkins-practice.jar`. The smoke test runs the stashed jar in its own folder.
+archived `learn-jenkins-pipelines.jar`. The smoke test runs the stashed jar in its own folder.
 
 **Build once, promote the same file:** the jar that passed the tests is the one that is
 archived and smoke tested. Rebuilding it in a later stage would test a different file.

@@ -1,4 +1,4 @@
-package com.lodi.jenkins;
+package io.github.logeshlodi.jenkins;
 
 import static java.util.Objects.requireNonNull;
 
@@ -15,7 +15,7 @@ import java.util.List;
  * <p>What changed from the 2022 version, and why:
  * <ul>
  *   <li>The class lived in the default package. Classes in the default package cannot be
- *       imported by other packages, so it now lives in {@code com.lodi.jenkins}.</li>
+ *       imported by other packages, so it now lives in {@code io.github.logeshlodi.jenkins}.</li>
  *   <li>The two strings were instance fields that both methods changed. The second demo
  *       therefore started from the result of the first one. Each method now takes its
  *       input and returns a new {@link Pair}, so the methods do not depend on each other
@@ -28,7 +28,7 @@ import java.util.List;
  *       concatenation. It is now rejected with a clear message.</li>
  * </ul>
  */
-public final class SwapString {
+public final class SwapStringExample {
 
     /** The two values after a swap. A record keeps the result immutable. */
     public record Pair(String first, String second) {
@@ -44,7 +44,7 @@ public final class SwapString {
         }
     }
 
-    private SwapString() {
+    private SwapStringExample() {
         // Only static methods: no instances needed.
     }
 
@@ -53,14 +53,14 @@ public final class SwapString {
      * Easy to read and works for any type, so this is the version to use in real code.
      */
     public static Pair swapWithTemp(String first, String second) {
-        String a = requireNonNull(first, "first must not be null");
-        String b = requireNonNull(second, "second must not be null");
+        String firstValue = requireNonNull(first, "first must not be null");
+        String secondValue = requireNonNull(second, "second must not be null");
 
-        String temp = a;
-        a = b;
-        b = temp;
+        String temp = firstValue;
+        firstValue = secondValue;
+        secondValue = temp;
 
-        return new Pair(a, b);
+        return new Pair(firstValue, secondValue);
     }
 
     /**
@@ -70,14 +70,16 @@ public final class SwapString {
      * {@link String#substring} works, not how to swap in production.
      */
     public static Pair swapWithoutThirdVariable(String first, String second) {
-        String a = requireNonNull(first, "first must not be null");
-        String b = requireNonNull(second, "second must not be null");
+        String firstValue = requireNonNull(first, "first must not be null");
+        String secondValue = requireNonNull(second, "second must not be null");
 
-        a = a + b;                                   // "LogeshLodi"
-        b = a.substring(0, a.length() - b.length()); // "Logesh": everything before the old b
-        a = a.substring(b.length());                 // "Lodi":   everything after the old a
+        firstValue = firstValue + secondValue;   // "LogeshLodi"
+        // "Logesh": everything before the old secondValue
+        secondValue = firstValue.substring(0, firstValue.length() - secondValue.length());
+        // "Lodi": everything after the old firstValue
+        firstValue = firstValue.substring(secondValue.length());
 
-        return new Pair(a, b);
+        return new Pair(firstValue, secondValue);
     }
 
     /** The lines that {@link #main(String[])} prints, kept separate so a test can check them. */
@@ -90,7 +92,7 @@ public final class SwapString {
 
     /**
      * Prints both swaps. With two arguments it swaps those, otherwise the original example
-     * values: {@code java -jar target/jenkins-practice.jar Hello World}.
+     * values: {@code java -jar target/learn-jenkins-pipelines.jar Hello World}.
      */
     public static void main(String[] args) {
         String first = args.length == 2 ? args[0] : "Logesh";
