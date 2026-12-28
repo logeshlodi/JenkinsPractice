@@ -25,5 +25,4 @@ shared-library/
   its repository with reviews.
 - Version the library and pin the version in each Jenkinsfile, so a library change does not
   break every pipeline at once.
-- Keep steps small and test the classes in `src/` with unit tests (for example
-  JenkinsPipelineUnit).
+- Keep steps small and test the library: [lesson 15](../15-testing-the-library) shows how.

@@ -49,6 +49,7 @@ UNSTABLE. Then write the test for `SwapStringExample.main` that brings it back.
 | 12 Shared library | Move repeated pipeline code into a versioned library |
 | 13 Docker agents | Let each stage bring its own tools in a pinned container image |
 | 14 Jenkins and GitHub Actions | Read the same pipeline in both tools and translate between them |
+| 15 Testing the library | Prove a library change in seconds, before any pipeline uses it |
 
 Then read `docs/enterprise-notes.md` for what changes on a shared Jenkins: agents instead of
 the built-in node, multibranch jobs and webhooks, folders and permissions, backups.
@@ -66,6 +67,6 @@ check it against the lesson it points to.
 - Run builds on agents: a Docker or Kubernetes agent (Kubernetes plugin) instead of the
   built-in node.
 - Multibranch pipelines and GitHub or GitLab webhooks, with pull request builds.
-- Pipeline unit tests for shared libraries (JenkinsPipelineUnit).
+- JenkinsPipelineUnit, the full tool behind the idea of lesson 15.
 - Compare with GitHub Actions and GitLab CI: `.github/workflows/ci.yml` in this repository
   does a similar job, so it is a good place to start.

@@ -96,7 +96,8 @@ jobs:
         '11-scripted-pipeline',
         '12-shared-library',
         '13-docker-agents',
-        '14-github-actions-side-by-side'
+        '14-github-actions-side-by-side',
+        '15-testing-the-library'
       ].each { lesson ->
         pipelineJob('lessons/' + lesson) {
           description('See pipelines/' + lesson + '/README.md')

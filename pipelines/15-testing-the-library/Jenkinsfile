@@ -1,0 +1,40 @@
+// Lesson 15: test the shared library before you use it.
+//
+// A mistake in a shared library breaks every pipeline that loads it. So its own pipeline runs
+// unit tests first. They need no Jenkins and also run on your computer:
+//     ./mvnw test -Dtest=SharedLibraryTest
+pipeline {
+    agent any
+
+    environment {
+        MAVEN_ARGS = '-B -ntp'
+    }
+
+    stages {
+        stage('Test the library') {
+            steps {
+                sh './mvnw test -Dtest=SharedLibraryTest'
+            }
+            post {
+                always {
+                    junit 'target/surefire-reports/TEST-*.xml'
+                }
+            }
+        }
+
+        stage('Try it in a real Jenkins') {
+            // Runs only when the tests passed. The fakes in the tests know nothing about the
+            // sandbox or about real plugins, so one short real call is still worth it.
+            steps {
+                library 'practice-library'
+                greet name: 'tested library'
+            }
+        }
+    }
+
+    post {
+        cleanup {
+            cleanWs()
+        }
+    }
+}

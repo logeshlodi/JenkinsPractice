@@ -138,6 +138,8 @@ then add an example from this repository.
 - *Advanced: why pin a library version?* `@Library('lib@v1.4.0')` stops one library change
   from breaking every pipeline at once. Global libraries are trusted (they run outside the
   sandbox), so their repository needs reviews and restricted write access.
+- *Intermediate: how do you test a shared library?* Unit tests with fake steps for the logic (lesson 15, or
+  JenkinsPipelineUnit in a real team), then one short run in a real Jenkins for the sandbox and the plugins.
 
 ## 11. Docker agents (lesson 13)
 
