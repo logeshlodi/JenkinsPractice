@@ -1,0 +1,81 @@
+// Lesson 14: a typical test-automation pipeline, written so it can be read line by line next to
+// .github/workflows/lesson-14-side-by-side.yml, which does the same in GitHub Actions.
+
+pipeline {
+    agent any
+
+    // GitHub Actions: on.workflow_dispatch.inputs
+    parameters {
+        choice(name: 'SUITE', choices: ['smoke', 'regression'], description: 'Which tests to run')
+    }
+
+    // GitHub Actions: env at the top of the workflow
+    environment {
+        MAVEN_ARGS = '-B -ntp'
+    }
+
+    // GitHub Actions: timeout-minutes on the job, concurrency for one build at a time
+    options {
+        timeout(time: 20, unit: 'MINUTES')
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
+    stages {
+        // GitHub Actions: a step in the build job
+        stage('Build and unit tests') {
+            steps {
+                sh './mvnw verify'
+            }
+            post {
+                // GitHub Actions: a step with if: always() that uploads or publishes the results
+                always {
+                    junit testResults: 'target/surefire-reports/TEST-*.xml', allowEmptyResults: false
+                }
+            }
+        }
+
+        // GitHub Actions: strategy.matrix on a second job with needs: build
+        stage('UI tests per browser') {
+            matrix {
+                axes {
+                    axis {
+                        name 'BROWSER'
+                        values 'chrome', 'firefox'
+                    }
+                }
+                stages {
+                    stage('Run') {
+                        steps {
+                            // GitHub Actions has no built-in retry step; teams rerun the job or use an action.
+                            retry(2) {
+                                echo "Pretend ${params.SUITE} UI tests on ${BROWSER}"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // GitHub Actions: if: github.ref == 'refs/heads/main'
+        stage('Publish') {
+            when {
+                branch 'main'
+            }
+            steps {
+                echo 'Only main builds publish'
+            }
+        }
+    }
+
+    post {
+        // GitHub Actions: actions/upload-artifact, which keeps the files for a set number of days
+        success {
+            archiveArtifacts artifacts: 'target/learn-jenkins-pipelines.jar', fingerprint: true
+        }
+        // GitHub Actions: a step with if: failure(), often posting to chat
+        failure {
+            echo 'Tell the team: the build failed'
+        }
+    }
+}

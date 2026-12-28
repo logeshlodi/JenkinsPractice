@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Lesson 14: Jenkins and GitHub Actions side by side
+- `pipelines/14-github-actions-side-by-side/Jenkinsfile`: a test pipeline (choice parameter, timeout, one build at a
+  time, build and unit tests with JUnit results, a browser matrix with `retry`, a main-only stage, artifacts and a
+  failure step), and `.github/workflows/lesson-14-side-by-side.yml`, the same pipeline in GitHub Actions. Each block
+  names its twin; the README has a translation table and the trade-offs. The job is added to `jenkins/casc.yaml`,
+  so `jenkins/run-all-lessons.sh` and CI validate and run it. Idea from the bookmarked
+  amuthansakthivel/SeleniumAppiumTestsInGithubRunners and DockerImageForTestAutomation; the files are new.
+
 ### Lesson 13: Docker agents
 - `pipelines/13-docker-agents`: `agent none`, a Maven stage in `maven:3.10.3-eclipse-temurin-21`, a Node stage
   with `reuseNode`, and a README on how it works and why the Docker socket is dangerous on a shared Jenkins.

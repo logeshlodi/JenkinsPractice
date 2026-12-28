@@ -48,6 +48,7 @@ UNSTABLE. Then write the test for `SwapStringExample.main` that brings it back.
 | 11 Scripted pipeline | Read older pipelines and convert them to declarative |
 | 12 Shared library | Move repeated pipeline code into a versioned library |
 | 13 Docker agents | Let each stage bring its own tools in a pinned container image |
+| 14 Jenkins and GitHub Actions | Read the same pipeline in both tools and translate between them |
 
 Then read `docs/enterprise-notes.md` for what changes on a shared Jenkins: agents instead of
 the built-in node, multibranch jobs and webhooks, folders and permissions, backups.

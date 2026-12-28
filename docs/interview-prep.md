@@ -153,6 +153,17 @@ then add an example from this repository.
 - *Scenario: builds started failing after nobody changed the Jenkinsfile.* A floating image tag
   (`maven:latest`) moved. Pin tags or digests and update them on purpose.
 
+## 12. Jenkins and GitHub Actions (lesson 14)
+
+- *How do stages map to GitHub Actions?* Jenkins stages run in order inside one build; GitHub Actions jobs run
+  in parallel unless `needs:` orders them, and steps inside a job run in order.
+- *What replaces `post { always { } }`?* A step with `if: always()`; `failure { }` becomes `if: failure()`.
+- *Is there a `retry` step?* Not built in. Rerun failed jobs, or make the test runner retry (Surefire,
+  Playwright and TestNG all can).
+- *When would you keep Jenkins?* Builds that must stay inside the company network, many existing plugins
+  and shared libraries, or tools that GitHub-hosted runners cannot reach. Self-hosted runners close part of
+  that gap but bring back the upkeep.
+
 ## Real enterprise scenarios
 
 1. **"Builds are slow."** Find the slow stage in Stage View. Cache dependencies on the agent
