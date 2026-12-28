@@ -29,6 +29,7 @@ The local Jenkins creates a job for each one in the **Lessons** folder, and CI r
 | 12 | [Shared library](pipelines/12-shared-library) | `@Library`, `vars/`, `src/`, `libraryResource` (library in `shared-library/`) |
 | 13 | [Docker agents](pipelines/13-docker-agents) | `agent none`, `agent { docker { image } }` per stage, `reuseNode`, why only Docker is needed on the machine (optional compose file) |
 | 14 | [Jenkins and GitHub Actions side by side](pipelines/14-github-actions-side-by-side) | the same test pipeline as a `Jenkinsfile` and as `.github/workflows/lesson-14-side-by-side.yml`, with a translation table |
+| 15 | [Testing the shared library](pipelines/15-testing-the-library) | unit tests for `vars/` and `src/` that need no Jenkins, and a pipeline that tests the library before it uses it |
 
 The root [`Jenkinsfile`](Jenkinsfile) brings lessons 01 to 08 together into the pipeline a
 real project would use.
@@ -156,8 +157,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs two kinds of jobs on every pull
 ## Future enhancements
 
 See [Future improvements](docs/modernization-report.md#future-improvements): pinned plugin
-versions, a Docker or Kubernetes agent lesson, a multibranch lesson, and tests for the
-shared library.
+versions, a Docker or Kubernetes agent lesson, and a multibranch lesson.
 
 ## Contributing and security
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Lesson 15: testing the shared library
+- `pipelines/15-testing-the-library` and `SharedLibraryTest`: 5 unit tests for `shared-library/` that need no Jenkins,
+  with a small class that records the steps, and a pipeline that runs them before it uses the library. Adds Groovy
+  (test scope).
+
 ### Lesson 14: Jenkins and GitHub Actions side by side
 - `pipelines/14-github-actions-side-by-side/Jenkinsfile`: a test pipeline (choice parameter, timeout, one build at a
   time, build and unit tests with JUnit results, a browser matrix with `retry`, a main-only stage, artifacts and a

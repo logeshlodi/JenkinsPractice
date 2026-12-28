@@ -121,7 +121,6 @@ pinned plugin versions (see risks), JenkinsPipelineUnit for the shared library.
 **Medium priority**
 - A Kubernetes-agent lesson (the Docker-agent lesson is lesson 13).
 - A multibranch lesson with an organization folder against a real GitHub repository.
-- JenkinsPipelineUnit tests for `shared-library/`.
 
 **Nice to have**
 - A lesson on notifications (mail, Slack) from `post` blocks.

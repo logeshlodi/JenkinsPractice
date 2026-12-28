@@ -37,6 +37,9 @@ for dir in pipelines/*/; do
     12-shared-library)
       EXPECT_TEXT='Greetings from the practice-library shared library' run "lessons/$lesson"
       ;;
+    15-testing-the-library)
+      EXPECT_TEXT='Hello, tested library!' run "lessons/$lesson"
+      ;;
     13-docker-agents)
       if [[ "${DOCKER_AGENTS:-false}" == true ]]; then
         EXPECT_TEXT='Node in its own container' run "lessons/$lesson"
