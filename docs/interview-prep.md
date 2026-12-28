@@ -139,6 +139,20 @@ then add an example from this repository.
   from breaking every pipeline at once. Global libraries are trusted (they run outside the
   sandbox), so their repository needs reviews and restricted write access.
 
+## 11. Docker agents (lesson 13)
+
+- *Beginner: what does `agent { docker { image 'maven:3.10.3-eclipse-temurin-21' } }` do?*
+  It runs that stage inside a container from the image, with the workspace mounted, so the
+  build tools come from the image instead of being installed on the agent.
+- *Intermediate: why `agent none` at the top?* So each stage picks its own agent or image and
+  no executor is held while nothing runs. `reuseNode true` keeps a stage on the same node and
+  workspace as the one before it.
+- *Advanced: what is the risk of mounting the Docker socket into Jenkins?* Anyone who can run a
+  build can start a privileged container and own the host. Use dedicated build agents,
+  Kubernetes pod agents, or rootless engines instead of a socket on the controller.
+- *Scenario: builds started failing after nobody changed the Jenkinsfile.* A floating image tag
+  (`maven:latest`) moved. Pin tags or digests and update them on purpose.
+
 ## Real enterprise scenarios
 
 1. **"Builds are slow."** Find the slow stage in Stage View. Cache dependencies on the agent

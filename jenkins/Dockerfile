@@ -10,6 +10,9 @@ FROM jenkins/jenkins:2.580.3-lts-jdk21
 USER root
 RUN git config --system --add safe.directory /repo \
  && git config --system --add safe.directory /repo/.git
+# Lesson 13 (Docker agents): only the Docker command-line client, copied from Docker's official
+# image. The engine stays on the host; docker-compose.docker-agents.yml connects the two.
+COPY --from=docker:29.10.2-cli /usr/local/bin/docker /usr/local/bin/docker
 USER jenkins
 
 # - runSetupWizard=false: no unlock screen; casc.yaml creates the admin user instead.

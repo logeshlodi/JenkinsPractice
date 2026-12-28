@@ -1,0 +1,16 @@
+# Lesson 13 only: lets the Jenkins container use the Docker engine of this machine, so pipeline
+# stages can run in containers (agent { docker { ... } }).
+#
+#   export DOCKER_GID="$(stat -c %g /var/run/docker.sock)"
+#   docker compose -f docker-compose.yml -f docker-compose.docker-agents.yml up -d --build --wait
+#
+# Access to the Docker socket is root access to this machine. That is acceptable for a Jenkins
+# that only you can reach (port bound to 127.0.0.1) and never for a shared one.
+
+services:
+  jenkins:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    # The group that owns the socket on the host, so the jenkins user (not root) may use it.
+    group_add:
+      - "${DOCKER_GID:?Set DOCKER_GID to the group id of /var/run/docker.sock (see the comment above)}"

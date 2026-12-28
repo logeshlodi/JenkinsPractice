@@ -27,6 +27,7 @@ The local Jenkins creates a job for each one in the **Lessons** folder, and CI r
 | 10 | [Triggers and build causes](pipelines/10-triggers-and-build-causes) | `pollSCM`, `cron`, `H`, `quietPeriod`, build causes, change sets |
 | 11 | [Scripted pipeline](pipelines/11-scripted-pipeline) | `node`, `checkout scm`, `try`/`finally`; declarative compared |
 | 12 | [Shared library](pipelines/12-shared-library) | `@Library`, `vars/`, `src/`, `libraryResource` (library in `shared-library/`) |
+| 13 | [Docker agents](pipelines/13-docker-agents) | `agent none`, `agent { docker { image } }` per stage, `reuseNode`, why only Docker is needed on the machine (optional compose file) |
 
 The root [`Jenkinsfile`](Jenkinsfile) brings lessons 01 to 08 together into the pipeline a
 real project would use.
@@ -117,7 +118,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs two kinds of jobs on every pull
 
 1. **build**: `./mvnw verify` and `java -jar` on Linux and Windows, Java 21 and 25.
 2. **jenkins**: starts the local Jenkins exactly as above, validates every declarative
-   Jenkinsfile, and runs the `jenkinspractice` job and all 12 lessons. It fails unless each
+   Jenkinsfile, and runs the `jenkinspractice` job and all 13 lessons (with
+   `docker-compose.docker-agents.yml`, so lesson 13 can start containers). It fails unless each
    build ends as expected; it also checks that lesson 06 never prints the secret. The Jenkins console log and
    the installed plugin versions are uploaded as the `jenkins-logs` artifact.
 
