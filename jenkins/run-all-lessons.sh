@@ -4,6 +4,9 @@
 #
 #   set -a; source .env; set +a
 #   jenkins/run-all-lessons.sh
+#
+# Lesson 13 needs Jenkins started with docker-compose.docker-agents.yml; set DOCKER_AGENTS=true
+# to run it too. Without it, the lesson is validated but not run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -33,6 +36,13 @@ for dir in pipelines/*/; do
       ;;
     12-shared-library)
       EXPECT_TEXT='Greetings from the practice-library shared library' run "lessons/$lesson"
+      ;;
+    13-docker-agents)
+      if [[ "${DOCKER_AGENTS:-false}" == true ]]; then
+        EXPECT_TEXT='Node in its own container' run "lessons/$lesson"
+      else
+        echo; echo "=== lessons/$lesson skipped: set DOCKER_AGENTS=true (see its README) ==="
+      fi
       ;;
     *)
       run "lessons/$lesson"

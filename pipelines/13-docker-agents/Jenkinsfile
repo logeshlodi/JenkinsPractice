@@ -1,0 +1,60 @@
+// Lesson 13: each stage brings its own tools in a Docker container.
+//
+// Needs the Docker setup from the lesson README (docker-compose.docker-agents.yml):
+// the Jenkins container then talks to the Docker engine of the machine it runs on.
+
+pipeline {
+    // No agent for the whole pipeline: every stage picks its own.
+    agent none
+
+    options {
+        timestamps()
+        timeout(time: 20, unit: 'MINUTES')
+    }
+
+    stages {
+        stage('Build and test with Maven') {
+            agent {
+                docker {
+                    // Pin the image like any dependency; a floating tag can change under you.
+                    image 'maven:3.10.3-eclipse-temurin-21'
+                }
+            }
+            steps {
+                sh 'mvn -version'
+                // The container runs as the Jenkins user (not root), which has no writable home
+                // in the image. So Maven's home and downloaded dependencies live in the workspace,
+                // which also keeps them between builds of this job (a simple cache).
+                sh 'mvn -B -ntp -Duser.home="$WORKSPACE" -Dmaven.repo.local="$WORKSPACE/.m2" verify'
+                sh 'java -jar target/learn-jenkins-pipelines.jar'
+            }
+            post {
+                always {
+                    junit 'target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('A different tool, a different image') {
+            agent {
+                docker {
+                    image 'node:24-alpine'
+                    // reuseNode: run in the workspace the previous stage used, so files carry over.
+                    reuseNode true
+                }
+            }
+            steps {
+                sh 'node --version'
+                sh 'node -e "console.log(\'Node in its own container, no install on the Jenkins machine\')"'
+            }
+        }
+
+        stage('Which tools did the Jenkins machine need?') {
+            agent any
+            steps {
+                // Only Docker: no JDK version juggling, no Node install, no tool configuration.
+                sh 'docker version --format "Docker engine {{.Server.Version}} via the CLI in the Jenkins image"'
+            }
+        }
+    }
+}

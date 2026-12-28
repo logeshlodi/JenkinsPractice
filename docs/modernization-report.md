@@ -119,7 +119,7 @@ pinned plugin versions (see risks), JenkinsPipelineUnit for the shared library.
 - Pin plugin versions.
 
 **Medium priority**
-- A Docker-agent or Kubernetes-agent lesson in an optional compose file.
+- A Kubernetes-agent lesson (the Docker-agent lesson is lesson 13).
 - A multibranch lesson with an organization folder against a real GitHub repository.
 - JenkinsPipelineUnit tests for `shared-library/`.
 

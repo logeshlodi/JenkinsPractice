@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Lesson 13: Docker agents
+- `pipelines/13-docker-agents`: `agent none`, a Maven stage in `maven:3.10.3-eclipse-temurin-21`, a Node stage
+  with `reuseNode`, and a README on how it works and why the Docker socket is dangerous on a shared Jenkins.
+- `docker-compose.docker-agents.yml` (optional) mounts the Docker socket; the Jenkins image now has the Docker
+  CLI and the Docker Pipeline plugin. CI starts Jenkins with it and runs lesson 13; `run-all-lessons.sh` runs it
+  when `DOCKER_AGENTS=true`. Idea from the bookmarked vdespa Jenkins course, credited in the lesson README.
+
 ### Shared naming convention
 - Package `com.lodi.jenkins` to `io.github.logeshlodi.jenkins`, in the Maven code and in the shared library
   (`shared-library/src/io/github/logeshlodi/jenkins/BuildInfo.groovy`, `resources/io/github/logeshlodi/jenkins/banner.txt`).

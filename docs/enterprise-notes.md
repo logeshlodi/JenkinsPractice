@@ -28,9 +28,10 @@ The local Jenkins builds on its own built-in node (`numExecutors: 2` in `casc.ya
   (`agent { docker { image 'eclipse-temurin:21' } }`) or Kubernetes pods (Kubernetes plugin).
 - **Why:** a build on the controller can read `JENKINS_HOME`, including every credential,
   and a heavy build slows the UI for everyone.
-- **Not shown here as a lesson:** Docker agents need the Docker socket inside the Jenkins
-  container, which gives that container root access to the host. That is a poor default
-  for a learning setup, so this repository explains it instead of running it.
+- **Docker agents (lesson 13):** they need the Docker socket inside the Jenkins container,
+  which gives that container root access to the host. That is a poor default, so the lesson
+  runs only with the extra `docker-compose.docker-agents.yml`, on a Jenkins only you can reach.
+  On a shared Jenkins, run Docker builds on dedicated agents or use Kubernetes pod agents.
 
 ## Configuration as Code (`jenkins/casc.yaml`) and Job DSL
 

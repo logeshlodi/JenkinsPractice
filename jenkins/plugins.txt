@@ -27,3 +27,5 @@ credentials-binding
 pipeline-groovy-lib
 # recordCoverage: JaCoCo coverage on the build page (lesson 08)
 coverage
+# agent { docker { ... } }: stages in containers (lesson 13)
+docker-workflow

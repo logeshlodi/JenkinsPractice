@@ -71,8 +71,11 @@ jobs:
             echo "::add-mask::$value"
             echo "$name=$value" >> "$GITHUB_ENV"
           done
-      - name: Build the image and start Jenkins
-        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Build the image and start Jenkins (with Docker access for lesson 13)
+        run: |
+          echo "DOCKER_GID=$(stat -c %g /var/run/docker.sock)" >> "$GITHUB_ENV"
+          export DOCKER_GID="$(stat -c %g /var/run/docker.sock)"
+          docker compose -f docker-compose.yml -f docker-compose.docker-agents.yml up -d --build --wait --wait-timeout 300
       - name: Plugins that were installed
         # The exact versions jenkins-plugin-cli picked, kept with the run for reference.
         run: |
@@ -80,10 +83,12 @@ jobs:
             "http://localhost:8080/pluginManager/api/json?depth=1&tree=plugins[shortName,version]" \
             | jq -r '.plugins | sort_by(.shortName)[] | "\(.shortName):\(.version)"' | tee jenkins-plugins.txt
       - name: Validate the Jenkinsfiles, then run the root job and every lesson
+        env:
+          DOCKER_AGENTS: "true"
         run: jenkins/run-all-lessons.sh
       - name: Jenkins logs
         if: failure()
-        run: docker compose logs jenkins
+        run: docker compose -f docker-compose.yml -f docker-compose.docker-agents.yml logs jenkins
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v7
@@ -95,4 +100,4 @@ jobs:
           if-no-files-found: ignore
       - name: Stop Jenkins
         if: always()
-        run: docker compose down -v
+        run: docker compose -f docker-compose.yml -f docker-compose.docker-agents.yml down -v
