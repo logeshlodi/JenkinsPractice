@@ -1,0 +1,86 @@
+# Lesson 14: the pipeline in pipelines/14-github-actions-side-by-side/Jenkinsfile, written as a GitHub
+# Actions workflow. Read the two files side by side; each block names its Jenkins twin.
+name: Lesson 14 side by side
+
+on:
+  # Jenkins: parameters { choice(...) }
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Which tests to run
+        type: choice
+        options: [smoke, regression]
+        default: smoke
+  # Jenkins: a multibranch job or a GitHub webhook trigger
+  pull_request:
+    paths:
+      - 'pipelines/14-github-actions-side-by-side/**'
+      - '.github/workflows/lesson-14-side-by-side.yml'
+
+permissions:
+  contents: read
+
+# Jenkins: options { disableConcurrentBuilds() }
+concurrency:
+  group: lesson-14-${{ github.ref }}
+  cancel-in-progress: true
+
+# Jenkins: environment { }
+env:
+  MAVEN_ARGS: -B -ntp
+  SUITE: ${{ inputs.suite || 'smoke' }}
+
+jobs:
+  # Jenkins: stage('Build and unit tests')
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # Jenkins: options { timeout(time: 20, unit: 'MINUTES') }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - run: ./mvnw verify
+      # Jenkins: post { always { junit ... } }
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+      # Jenkins: post { success { archiveArtifacts ... } }
+      - name: Keep the jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: target/learn-jenkins-pipelines.jar
+          retention-days: 7 # Jenkins: buildDiscarder(logRotator(...))
+
+  # Jenkins: stage('UI tests per browser') { matrix { ... } }
+  ui-tests:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    steps:
+      - run: echo "Pretend $SUITE UI tests on ${{ matrix.browser }}"
+
+  # Jenkins: stage('Publish') { when { branch 'main' } }
+  publish:
+    needs: ui-tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Only main builds publish"
+
+  # Jenkins: post { failure { ... } }
+  tell-the-team:
+    needs: [build, ui-tests]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'echo "Tell the team: the build failed"'

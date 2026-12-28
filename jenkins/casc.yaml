@@ -95,7 +95,8 @@ jobs:
         '10-triggers-and-build-causes',
         '11-scripted-pipeline',
         '12-shared-library',
-        '13-docker-agents'
+        '13-docker-agents',
+        '14-github-actions-side-by-side'
       ].each { lesson ->
         pipelineJob('lessons/' + lesson) {
           description('See pipelines/' + lesson + '/README.md')
