@@ -4,6 +4,69 @@ Questions are grouped by topic, from beginner to advanced. Each topic points to 
 that shows the answer running. Answers are short on purpose: say them in your own words,
 then add an example from this repository.
 
+## How to explain this repo in an interview
+
+**Two-minute answer**
+
+"This is my Jenkins learning repo. In 2022 it was one Java file, `SwapString.java`, that I pushed
+again and again to practise triggering a Jenkins job. In December 2026 I rebuilt it into a
+learning path: fifteen lessons in `pipelines/`, each with a commented `Jenkinsfile` and a README,
+from hello world to shared libraries, Docker agents and a GitHub Actions comparison. It is a
+practice repo, not a company setup.
+
+The application is still that swap example, now a Maven project on Java 21 with JUnit 6.1.3 and
+AssertJ, built with the Maven wrapper. Jenkins itself is code too: `jenkins/Dockerfile` starts
+from the `jenkins/jenkins:2.580.3-lts-jdk21` image, `plugins.txt` lists the plugins and
+`casc.yaml` configures security, credentials and one job per lesson. `docker compose up` gives
+me the same Jenkins on any laptop.
+
+On GitHub Actions the Maven build runs on Ubuntu and Windows with Java 21 and 25. A second job
+starts that Jenkins in Docker, validates every declarative Jenkinsfile and runs every lesson. It
+shows that I treat a pipeline as code that is reviewed and tested, not as clicks in a UI."
+
+**Design choices and why**
+
+- **Jenkins as code** (`jenkins/casc.yaml`, `plugins.txt`, `Dockerfile`): the whole setup is
+  reviewable and reproducible. The cost is that plugins are not pinned yet, so a new plugin release
+  can change behaviour between two image builds.
+- **One lesson per folder** (`pipelines/01-hello-world` to `15-testing-the-library`): each idea runs
+  on its own as a job in the Lessons folder, so a learner can break one without breaking the others.
+- **Proof that secrets are masked** (`jenkins/run-all-lessons.sh`, `run-job.sh`): lesson 06 runs with
+  `FORBID_TEXT` set to the token, so the job fails if the secret ever appears in the log.
+- **A shared library with unit tests** (`shared-library/`, `SharedLibraryTest`, `FakeJenkins`): the
+  library steps are tested without a Jenkins by a small class that records the steps.
+- **Builds on the built-in node**: fine for a local learning Jenkins; the enterprise notes explain
+  why a shared Jenkins should use agents instead.
+
+**One problem I solved**
+
+- **Situation:** the 2022 repo had one Java file and seven commits, most named "push". No build file,
+  no test, no Jenkinsfile, no README.
+- **Task:** turn it into a Jenkins course where every lesson is proven to run, not just written.
+- **Action:** I kept the swap code as the app, added a Maven build and tests, a Jenkins in Docker
+  configured as code, and a CI job that validates each Jenkinsfile and runs each lesson.
+- **Result:** the modernization report records 12 of 12 declarative Jenkinsfiles valid, every lesson
+  job SUCCESS, and lesson 06's log showing `****` instead of the secret.
+
+**Follow-up questions to expect**
+
+- *How do you check a Jenkinsfile without running it?* `jenkins/validate-jenkinsfile.sh` asks a
+  running Jenkins to validate it. Scripted pipelines (lesson 11) cannot be checked this way.
+- *Why single quotes around a secret in `sh`?* With double quotes Groovy puts the secret into the
+  command string; with single quotes the shell reads it from the environment (lesson 06 README).
+- *Declarative or scripted?* Declarative for most pipelines: fixed structure, validation, `post`
+  blocks. Scripted when you need full Groovy control (lesson 11 compares them).
+- *How would you speed up a slow pipeline?* `parallel` and `matrix` stages, with `failFast` where it
+  helps (lesson 07).
+- *Jenkins or GitHub Actions?* Lesson 14 runs the same test pipeline in both and lists the
+  trade-offs block by block.
+
+**If they ask what you would improve**
+
+- Pin the plugin versions.
+- A Kubernetes-agent lesson.
+- A multibranch lesson with an organization folder against a real GitHub repository.
+
 ## 1. Jenkins basics (README, Stage 1)
 
 **Beginner**

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Interview notes (December 29, 2026)
+
+- Added "How to explain this repo in an interview" to `docs/interview-prep.md`: a two-minute answer,
+  design choices with their trade-offs, one problem solved (STAR), follow-up questions and what to
+  improve next. Linked from the README.
+
 ### Lesson 15: testing the shared library
 - `pipelines/15-testing-the-library` and `SharedLibraryTest`: 5 unit tests for `shared-library/` that need no Jenkins,
   with a small class that records the steps, and a pipeline that runs them before it uses the library. Adds Groovy
