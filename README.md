@@ -140,6 +140,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs two kinds of jobs on every pull
 |----------|-----|
 | [Learning roadmap](docs/learning-roadmap.md) | The order to work through the lessons, with exercises |
 | [Interview preparation](docs/interview-prep.md) | Questions from beginner to advanced, scenarios, common mistakes |
+| [How to explain this repo in an interview](docs/interview-prep.md#how-to-explain-this-repo-in-an-interview) | A two-minute answer, design choices, one problem solved, follow-up questions |
 | [Enterprise notes](docs/enterprise-notes.md) | What changes on a shared Jenkins: agents, multibranch, plugins, security |
 | [Setup and troubleshooting](docs/setup-and-troubleshooting.md) | Installing, IDE setup, everyday commands, fixing common errors |
 | [Modernization report](docs/modernization-report.md) | What changed from the 2022 version and why, with validation results |
